@@ -19,9 +19,22 @@ function pickFile() {
   });
 }
 
+async function seed() {
+  try {
+    if (localStorage.getItem('cardash_seeded') === '1') return;
+    const names = await (await fetch('themes/index.json')).json();
+    for (const n of names) {
+      const buf = Buffer.from(await (await fetch('themes/' + encodeURIComponent(n))).arrayBuffer());
+      const theme = T.build(T.readZip(buf, T.LIMITS, raw => inflateSync(new Uint8Array(raw))));
+      await Filesystem.writeFile({ path: fileOf(theme.id), directory: Directory.Data, encoding: Encoding.UTF8, data: JSON.stringify(theme) });
+    }
+    localStorage.setItem('cardash_seeded', '1');
+  } catch (e) { /* bundled themes are optional */ }
+}
+
 module.exports = {
   async list() {
-    await ensure();
+    await ensure(); await seed();
     try {
       const r = await Filesystem.readdir({ path: DIR, directory: Directory.Data });
       const out = [];
