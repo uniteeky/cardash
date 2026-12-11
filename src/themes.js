@@ -86,10 +86,16 @@ function parseFrame(f, files) {
       style: d.style === 'needle' ? 'needle' : 'arc', needle: d.needle !== false, ticks: d.ticks !== false, nums: d.nums !== false, arc: d.arc !== false,
       tick: col(d.tick, '#f2f5f8'), tick2: col(d.tick2, '#7e8a98'), numc: col(d.numc, '#e8eef5'), valc: col(d.valc, '#ffffff'), unitc: col(d.unitc, '#9aa5b1'),
       track: col(d.track, '#18202a'), face1: col(d.face1, '#10151c'), face2: col(d.face2, '#05070a'), needlec: col(d.needlec, '#ff3b30'),
+      bands: (Array.isArray(d.bands) ? d.bands : []).slice(0, 8).map(b => ({ from: num(b.from, 0, 100000, 'bands.from'), to: num(b.to, 0, 100000, 'bands.to'), color: col(b.color, '#2a7bff') })), noval: d.noval === true,
       ring: d.ring ? col(d.ring, '#9aa5b1') : null, ringw: num(d.ringw == null ? 14 : d.ringw, 1, 80, 'ringw'), thick: num(d.thick == null ? 22 : d.thick, 2, 80, 'thick'),
     };
   });
   if (!out.dials.length) throw new Error('frame يحتاج عدادًا واحدًا على الأقل');
+  if (f.backdrop != null) { if (!assetPath(f.backdrop) || !files.has(f.backdrop)) throw new Error('صورة الخلفية مفقودة'); out.backdrop = f.backdrop; }
+  if (f.aclock) { const a = f.aclock; out.aclock = { cx: num(a.cx, 0, 8000, 'aclock.cx'), cy: num(a.cy, 0, 8000, 'aclock.cy'), r: num(a.r, 40, 1500, 'aclock.r'), face1: col(a.face1, '#12161c'), face2: col(a.face2, '#050608'), tick: col(a.tick, '#f2f5f8'), numc: col(a.numc, '#e8eef5'), hand: col(a.hand, '#ffffff'), sec: col(a.sec, '#ffb21a'), datec: col(a.datec, '#ffffff') }; }
+  if (f.week) { const w = f.week; out.week = { x: num(w.x, 0, 8000, 'week.x'), y: num(w.y, 0, 8000, 'week.y'), w: num(w.w, 100, 4000, 'week.w'), size: num(w.size == null ? 30 : w.size, 8, 200, 'week.size'), txt: col(w.txt, '#9aa5b1'), on: col(w.on, '#ffffff'), onTxt: col(w.onTxt, '#000000') }; }
+  if (f.signals) { const s = f.signals; out.signals = { size: num(s.size == null ? 90 : s.size, 20, 400, 'signals.size'), color: col(s.color, '#25e07a'), off: col(s.off, '#18342a'), left: { x: num(s.left.x, 0, 8000, 'signals.left.x'), y: num(s.left.y, 0, 8000, 'signals.left.y') }, right: { x: num(s.right.x, 0, 8000, 'signals.right.x'), y: num(s.right.y, 0, 8000, 'signals.right.y') } }; }
+  if (f.media) { const m = f.media; out.media = { x: num(m.x, 0, 8000, 'media.x'), y: num(m.y, 0, 8000, 'media.y'), gap: num(m.gap == null ? 140 : m.gap, 20, 600, 'media.gap'), size: num(m.size == null ? 60 : m.size, 16, 300, 'media.size'), color: col(m.color, '#ffffff') }; }
   if (f.car) out.car = { x: num(f.car.x, 0, 8000, 'car.x'), y: num(f.car.y, 0, 8000, 'car.y'), w: num(f.car.w, 10, 8000, 'car.w'), ratio: f.car.ratio == null ? 0.64 : num(f.car.ratio, 0.1, 2, 'car.ratio'), glow: col(f.car.glow, '#ff3a1f') };
   if (f.clock) out.clock = { x: num(f.clock.x, 0, 8000, 'clock.x'), y: num(f.clock.y, 0, 8000, 'clock.y'), size: num(f.clock.size == null ? 90 : f.clock.size, 8, 400, 'clock.size'), cover: f.clock.cover ? { ...box(f.clock.cover, 'clock.cover'), fill: col(f.clock.cover.fill, '#04060a') } : null };
   out.tiles = (Array.isArray(f.tiles) ? f.tiles : []).slice(0, 8).map(t => {
@@ -198,7 +204,7 @@ function list(dir) {
 function build(files) {
   const { manifest, frame } = parsePackage(files);
   const out = { ...manifest, css: manifest.stylesheet ? sanitizeCss(files.get(manifest.stylesheet).toString('utf8'), files) : '', carImage: manifest.carImage ? dataUri(files, manifest.carImage) : null };
-  if (frame) out.frame = { ...frame, imageData: dataUri(files, frame.image) };
+  if (frame) out.frame = { ...frame, imageData: dataUri(files, frame.image), backdropData: frame.backdrop ? dataUri(files, frame.backdrop) : null };
   return out;
 }
 

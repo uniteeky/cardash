@@ -237,6 +237,67 @@ def cluster_extras(c, pal, vy=1085, with_vents=True, plate_text=True, arcs=((480
         glow(c, lambda cx=cx, cy=cy, r=r: c.arc(cx, cy, r, math.radians(205), math.radians(335)) or None, acc, 8, 7, .6)
 
 
+HOLES_G = [dict(type='circle', cx=560, cy=700, r=351), dict(type='circle', cx=2000, cy=700, r=351), dict(type='circle', cx=700, cy=520, r=121), dict(type='rrect', x=930, y=330, w=700, h=900, r=60)]
+
+
+def backdrop_G(c):
+    c.set_source(vgrad(c, 0, H, [(0, '#050607'), (1, '#0b0c0e')])); c.paint()
+    # road in perspective
+    c.new_path(); c.move_to(1280 - 70, 340); c.line_to(1280 + 70, 340); c.line_to(1280 + 620, 1260); c.line_to(1280 - 620, 1260); c.close_path()
+    c.set_source(vgrad(c, 340, 1260, [(0, '#16181c'), (1, '#2a2d33')])); c.fill()
+    for sgn in (-1, 1):
+        c.move_to(1280 + sgn * 70, 340); c.line_to(1280 + sgn * 620, 1260); c.set_source_rgba(*hexc('#c9d0d9', .55)); c.set_line_width(5); c.stroke()
+    for k in range(9):  # lane dashes
+        t0, t1 = (k / 9) ** 1.7, ((k + .55) / 9) ** 1.7
+        y0, y1 = 340 + 920 * t0, 340 + 920 * t1; w0, w1 = 3 + 14 * t0, 3 + 14 * t1
+        c.new_path(); c.move_to(1280 - w0, y0); c.line_to(1280 + w0, y0); c.line_to(1280 + w1, y1); c.line_to(1280 - w1, y1); c.close_path(); c.set_source_rgba(*hexc('#f1f3f5', .55 + .4 * t0)); c.fill()
+    g = cairo.RadialGradient(1280, 360, 10, 1280, 360, 360); g.add_color_stop_rgba(0, *hexc('#ffffff', .22)); g.add_color_stop_rgba(1, *hexc('#ffffff', 0)); c.set_source(g); c.paint()
+    return
+
+
+def wing(c, x0, mirror):
+    cols = ['#f4d21a', '#c2dd22', '#7fd02a', '#3fc47a', '#1fb9a8', '#16a3b8']
+    for i, col in enumerate(cols):
+        y = 1205 + i * 36; w0 = 520 - i * 18
+        for k in range(8):
+            a = x0 + k * (w0 / 8); b = a + w0 / 8 - 8
+            if mirror: a, b = W - b, W - a
+            c.new_path(); c.move_to(a, y); c.line_to(b, y); c.line_to(b + (-10 if mirror else 10), y + 26); c.line_to(a + (-10 if mirror else 10), y + 26); c.close_path()
+            c.set_source_rgba(*hexc(col, .92 - k * .05)); c.fill()
+
+
+def bezel_G(c):
+    c.set_source(vgrad(c, 0, H, [(0, '#0a0b0d'), (1, '#050506')])); c.paint()
+    carbon(c, 0, 0, W, H, base='#08090b', hi='#101216')
+    # curved outer housings, left and right (brushed steel rims)
+    for mirror in (False, True):
+        c.save()
+        if mirror: c.translate(W, 0); c.scale(-1, 1)
+        c.new_path(); c.move_to(40, 160); c.curve_to(40, 60, 200, 40, 360, 56); c.line_to(900, 120); c.line_to(900, 1300); c.curve_to(560, 1330, 160, 1300, 60, 1180); c.close_path()
+        c.set_source(vgrad(c, 40, 1300, [(0, '#c9ced4'), (.05, '#5a6068'), (.5, '#1a1d22'), (1, '#6a7078')])); c.set_line_width(26); c.stroke_preserve(); c.set_source_rgba(0, 0, 0, .0); c.fill()
+        for k in range(12):  # rim ribs
+            c.move_to(70 + k * 8, 160 + k * 30); c.curve_to(110, 110 + k * 20, 330, 90 + k * 14, 620 + k * 10, 150 + k * 18); c.set_source_rgba(*hexc('#8a9199', .22)); c.set_line_width(2); c.stroke()
+        # side button pad
+        rr(c, 40, 590, 150, 220, 22); c.set_source(vgrad(c, 590, 810, [(0, '#2a2e34'), (1, '#16181c')])); c.fill_preserve(); c.set_source_rgba(*hexc('#8a9199', .6)); c.set_line_width(4); c.stroke()
+        c.arc(115, 700, 36, 0.4, 5.8); c.set_source_rgba(*hexc('#d0d6dc', .85)); c.set_line_width(7); c.stroke()
+        c.restore()
+    # dial rings
+    for cx, cy, r in ((560, 700, 351), (2000, 700, 351)):
+        c.arc(cx, cy, r + 30, 0, 6.3); c.set_source(vgrad(c, cy - r, cy + r, [(0, '#0e1013'), (1, '#050607')])); c.fill()
+        c.arc(cx, cy, r + 3, 0, 6.3); c.set_source_rgba(*hexc('#9aa2ab', .65)); c.set_line_width(5); c.stroke()
+    c.arc(700, 520, 121 + 14, 0, 6.3); c.set_source_rgba(*hexc('#0a0b0d')); c.fill(); c.arc(700, 520, 124, 0, 6.3); c.set_source_rgba(*hexc('#9aa2ab', .6)); c.set_line_width(4); c.stroke()
+    # crown (clock + week) and road window frame
+    c.new_path(); c.move_to(600, 0); c.curve_to(760, 6, 820, 180, 960, 230); c.line_to(1600, 230); c.curve_to(1740, 180, 1800, 6, 1960, 0); c.close_path()
+    c.set_source(vgrad(c, 0, 240, [(0, '#0d0e11'), (1, '#050506')])); c.fill_preserve(); c.set_source_rgba(*hexc('#c9ced4', .75)); c.set_line_width(7); c.stroke()
+    rr(c, 910, 320, 740, 920, 70); c.set_source_rgba(*hexc('#c9ced4', .55)); c.set_line_width(5); c.stroke()
+    # bottom: control bar + LED wings
+    c.new_path(); c.move_to(900, 1230); c.line_to(1660, 1230); c.line_to(1700, 1440); c.line_to(860, 1440); c.close_path(); c.set_source(vgrad(c, 1230, 1440, [(0, '#16181c'), (1, '#07080a')])); c.fill()
+    wing(c, 90, False); wing(c, 90, True)
+    tile_plate(c, 360, 1065, 400, 130, 24, '#6a7078', '#0b0c0f')
+    tile_plate(c, 1800, 1065, 400, 130, 24, '#6a7078', '#0b0c0f')
+    return HOLES_G
+
+
 THEMES = [
     dict(id='camaro-ss-frame', name='Camaro SS · Cluster Frame', nameAr='كامارو SS · كلستر بالإطار', ver='1.1.0', design='ref'),
     dict(id='neon-blue-frame', name='Neon Blue · Twin Gauges', nameAr='أزرق نيون · عدادان', ver='1.0.0', bezel=bezel_A, fill='#0a1530', line='#1f5fb0', acc='#37c4ff',
@@ -256,6 +317,18 @@ THEMES = [
     dict(id='violet-pulse-frame', name='Violet Pulse · Twin Gauges', nameAr='بنفسجي نابض · عدادان', ver='1.0.0', bezel=bezel_F,
          dials=[dial('speed', 480, 660, 280, c1='#7a2fd0', c2='#e08cff', cred='#ff3fa4'), dial('rpm', 2086, 660, 280, c1='#7a2fd0', c2='#e08cff', cred='#ff3fa4')],
          car=dict(x=1250, y=670, w=1000, ratio=.519, glow='#b44cff'), tiles=STD_TILES(('#ff3fa4', '#e08cff', '#ffd24a')), nav=std_nav('#0d0818', '#7a2fd0', '#b44cff'), clock=STD_CLOCK('#080410'), bg='#0a0614'),
+    dict(id='road-analog-frame', name='Road Analog · Clock', nameAr='طريق تناظري · ساعة', ver='1.0.0', bezel=bezel_G, backdrop=backdrop_G, bg='#050506',
+         dials=[dial('speed', 560, 700, 330, style='needle', arc=False, needlec='#ff2a1f', face1='#101216', face2='#040405', tick='#f4f6f8', numc='#f1f3f5', nsize=42, vy=1005, vsize=104, uy=925, usize=34, pad=3, unitc='#c9d0d9', valc='#ffffff', max=240, step=20, start=225, end=495, red=None,
+                     bands=[dict(**{'from': 0, 'to': 100, 'color': '#2a7bff'}), dict(**{'from': 100, 'to': 160, 'color': '#2fbf3a'}), dict(**{'from': 160, 'to': 240, 'color': '#e53935'})]),
+                dict(key='rpm', cx=700, cy=520, r=110, max=8000, step=2000, div=1000, start=225, end=495, vy=520, vsize=30, uy=560, usize=20, unit='', style='needle', arc=False, nums=True, nsize=26, face1='#101216', face2='#040405', needlec='#ffb21a', noval=True)],
+         aclock=dict(cx=2000, cy=700, r=330), week=dict(x=1280, y=292, w=780, size=27, txt='#9aa5b1', on='#ffffff', onTxt='#000000'),
+         signals=dict(size=70, color='#25e07a', off='#14281e', left=dict(x=1010, y=420), right=dict(x=1550, y=420)),
+         media=dict(x=1280, y=1338, gap=150, size=56),
+         car=dict(x=1280, y=1000, w=760, ratio=.519, glow='#ffffff'),
+         tiles=[dict(key='trip', x=360, y=1065, w=400, h=130, r=24, icon='none', accent='#ffb21a', fill='#0b0c0f', line='#6a7078'),
+                dict(key='coolant', x=1800, y=1065, w=400, h=130, r=24, icon='none', accent='#ffb21a', fill='#0b0c0f', line='#6a7078')],
+         nav={'main': dict(x=300, y=34, w=1330, h=66, r=24, fill='#0a0b0d', line='#6a7078', accent='#ffb21a'), 'side': dict(x=1680, y=34, w=520, h=66, r=24, fill='#0a0b0d', line='#6a7078', accent='#ffb21a')},
+         clock=dict(x=1280, y=168, size=120, cover=dict(x=980, y=60, w=600, h=140, r=30, fill='#050506'))),
     dict(id='sport-red-frame', name='Sport Red · Hero Ring', nameAr='رياضي أحمر · عداد واحد كبير', ver='1.0.0', bezel=bezel_D,
          dials=[dial('speed', 1280, 640, 400, c1='#ff2a4a', c2='#ff9a3a', cred='#ffffff', vy=700, vsize=250, uy=800, usize=56, tick='#ffe9ec', max=240, step=20, nsize=40, valc='#ffffff', numc='#ffd5db', unitc='#ff7a8c', pad=3),
                 dial('rpm', 2180, 360, 150, vsize=70, vy=380, uy=435, usize=26, c1='#ff2a4a', c2='#ff9a3a', cred='#ff2a4a', nums=False, ticks=False, thick=16, valc='#ffffff', suby=470, sub='', face1='#12090c', face2='#070304', unitc='#ff7a8c')],
@@ -289,13 +362,19 @@ def build(t, work):
         hj = os.path.join(work, 'holes.json'); json.dump({'feather': 9, 'holes': holes}, open(hj, 'w'))
         subprocess.check_call([sys.executable, os.path.join(HERE, 'make-frame.py'), png, hj, os.path.join(work, 'assets', 'frame.webp'), '--width', '1920'])
         os.remove(png); os.remove(hj)
+        if t.get('backdrop'):
+            sb = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); t['backdrop'](cairo.Context(sb)); bp = os.path.join(work, 'bd.png'); finish(sb, bp, 2.0)
+            Image.open(bp).convert('RGB').resize((1920, 1080)).save(os.path.join(work, 'assets', 'backdrop.webp'), 'WEBP', quality=88); os.remove(bp)
         m = {'schema': 2, 'id': t['id'], 'name': t['name'], 'nameAr': t['nameAr'], 'version': t['ver'], 'layout': 'frame', 'carImage': 'assets/car.webp',
              'frame': {'image': 'assets/frame.webp', 'width': W, 'height': H, 'bg': t['bg'], 'dials': t['dials'], 'car': t['car'], 'clock': t['clock'], 'tiles': t['tiles'], 'nav': t['nav']}}
+        for k in ('aclock', 'week', 'signals', 'media'):
+            if t.get(k): m['frame'][k] = t[k]
+        if t.get('backdrop'): m['frame']['backdrop'] = 'assets/backdrop.webp'
     os.makedirs(OUT, exist_ok=True)
     dst = os.path.join(OUT, t['id'] + '.cardashtheme')
     with zipfile.ZipFile(dst, 'w', zipfile.ZIP_DEFLATED) as z:
         z.writestr('theme.json', json.dumps(m, ensure_ascii=False, indent=1))
-        for f in ('assets/frame.webp', 'assets/car.webp'): z.write(os.path.join(work, f), f)
+        for f in ('assets/frame.webp', 'assets/car.webp') + (('assets/backdrop.webp',) if t.get('backdrop') else ()): z.write(os.path.join(work, f), f)
     print('wrote', dst, os.path.getsize(dst) // 1024, 'KB')
 
 

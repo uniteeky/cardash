@@ -235,6 +235,7 @@ function buildFrame(F) {
     <radialGradient id="fface" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#10151c"/><stop offset="1" stop-color="#05070a"/></radialGradient>`;
   mk('rect', { x: 0, y: 0, width: W, height: H, fill: FC('bg', F.bg) }, svg);
   const out = { svg, tiles: {} };
+  if (F.backdropData) { const bd = mk('image', { x: 0, y: 0, width: W, height: H, preserveAspectRatio: 'none', 'pointer-events': 'none' }, svg); bd.setAttribute('href', F.backdropData); }
   // car + floor glow
   if (F.car) {
     const c = { ...F.car, glow: FC('glow', F.car.glow) }, ch = c.w * (F.car.ratio || 0.64);
@@ -258,6 +259,7 @@ function buildFrame(F) {
     if (d.ring) h += `<circle cx="${d.cx}" cy="${d.cy}" r="${d.r - d.ringw / 2}" fill="none" stroke="${d.ring}" stroke-width="${d.ringw}"/>`;
     if (d.arc) h += `<path d="${arc(d.cx, d.cy, ar, a0, a0 + sw)}" fill="none" stroke="${d.track}" stroke-width="${d.thick}"/>`;
     if (d.arc && red != null && red < max) h += `<path d="${arc(d.cx, d.cy, ar, ang(red), a0 + sw)}" fill="none" stroke="${cred}" stroke-width="${d.thick}" opacity=".9"/>`;
+    for (const b of d.bands) h += `<path d="${arc(d.cx, d.cy, d.r - 10, ang(Math.min(b.from, max)), ang(Math.min(b.to, max)))}" fill="none" stroke="${b.color}" stroke-width="10"/>`;
     const minor = 5;
     if (d.ticks) for (let v = 0; v <= max + 1e-6; v += d.step / minor) {
       const isMajor = Math.abs(v / d.step - Math.round(v / d.step)) < 1e-6, a = ang(v), hot = red != null && v >= red - 1e-6;
@@ -290,9 +292,22 @@ function buildFrame(F) {
     const val = mk('text', { x: d.cx, y: d.vy, 'text-anchor': 'middle', fill: cval, 'font-size': d.vsize, 'font-style': 'italic', 'font-weight': 800, 'letter-spacing': -3 }, svg);
     const unit = mk('text', { x: d.cx, y: d.uy, 'text-anchor': 'middle', fill: FC('unit', d.unitc), 'font-size': d.usize, 'font-weight': 600 }, svg);
     unit.textContent = d.unit;
+    if (d.noval) { val.setAttribute('display', 'none'); unit.setAttribute('display', 'none'); }
     if (d.sub) th(mk('text', { x: d.cx, y: d.suby || d.uy + 90, 'text-anchor': 'middle', fill: '#7d8793', 'font-size': 34 }, svg), d.sub);
     gauges[d.key] = { key: d.key, box: svg, fg, needle, val, unit, max, redFrom: red, cur: 0, target: 0, cx: d.cx, cy: d.cy, r: ar, a0, sweep: sw, pad: d.pad };
   });
+  // analog clock (drawn under the bezel like the dials)
+  fx = null;
+  if (F.aclock) {
+    const k = F.aclock, g = mk('g', {}, svg); let h = `<defs><radialGradient id="facl" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="${k.face1}"/><stop offset="1" stop-color="${k.face2}"/></radialGradient></defs><circle cx="${k.cx}" cy="${k.cy}" r="${k.r + 8}" fill="url(#facl)"/>`;
+    for (let i = 0; i < 60; i++) { const big = i % 5 === 0, [x1, y1] = polar(k.cx, k.cy, k.r - 8, i * 6), [x2, y2] = polar(k.cx, k.cy, k.r - (big ? 36 : 22), i * 6); h += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${k.tick}" stroke-width="${big ? 7 : 3}"/>`; }
+    for (let i = 1; i <= 12; i++) { const [x, y] = polar(k.cx, k.cy, k.r - 82, i * 30); h += `<text x="${x.toFixed(1)}" y="${(y + 15).toFixed(1)}" text-anchor="middle" fill="${k.numc}" font-size="46" font-style="italic" font-weight="600">${i}</text>`; }
+    g.innerHTML = h + `<text id="fcdate" x="${k.cx + k.r * 0.34}" y="${k.cy - 8}" text-anchor="middle" fill="${k.datec}" font-size="54" font-weight="500"></text><text id="fcmon" x="${k.cx + k.r * 0.34}" y="${k.cy + 36}" text-anchor="middle" fill="${k.datec}" font-size="34"></text>
+      <g id="fch"><line x1="${k.cx}" y1="${k.cy + 30}" x2="${k.cx}" y2="${k.cy - k.r * 0.5}" stroke="${k.hand}" stroke-width="14" stroke-linecap="round"/></g>
+      <g id="fcm"><line x1="${k.cx}" y1="${k.cy + 36}" x2="${k.cx}" y2="${k.cy - k.r * 0.74}" stroke="${k.hand}" stroke-width="9" stroke-linecap="round"/></g>
+      <g id="fcs"><line x1="${k.cx}" y1="${k.cy + 50}" x2="${k.cx}" y2="${k.cy - k.r * 0.8}" stroke="${k.sec}" stroke-width="6" stroke-linecap="round"/></g><circle cx="${k.cx}" cy="${k.cy}" r="14" fill="${k.sec}"/>`;
+    fx = { k };
+  }
   // bezel
   const im = mk('image', { x: 0, y: 0, width: W, height: H, preserveAspectRatio: 'none', 'pointer-events': 'none' }, svg);
   im.setAttribute('href', F.imageData);
@@ -302,6 +317,30 @@ function buildFrame(F) {
     if (c.cover) mk('rect', { x: c.cover.x, y: c.cover.y, width: c.cover.w, height: c.cover.h, rx: c.cover.r, fill: c.cover.fill }, svg);
     const t = mk('text', { id: 'clk', x: c.x, y: c.y + c.size * 0.35, 'text-anchor': 'middle', fill: '#fff', 'font-size': c.size, 'font-weight': 800, 'letter-spacing': 3 }, svg);
     t.textContent = '';
+  }
+  if (F.week) {
+    const w = F.week, ar = S.lang === 'ar', names = ar ? ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'] : ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'], order = ar ? [6, 5, 4, 3, 2, 1, 0] : [1, 2, 3, 4, 5, 6, 0], cw = w.w / 7, g = mk('g', {}, svg), today = new Date().getDay();
+    order.forEach((di, i) => { const x = w.x - w.w / 2 + i * cw, on = di === today; if (on) mk('rect', { x: x + 4, y: w.y - w.size * 0.95, width: cw - 8, height: w.size * 1.35, rx: 6, fill: w.on }, g); th(mk('text', { x: x + cw / 2, y: w.y, 'text-anchor': 'middle', fill: on ? w.onTxt : w.txt, 'font-size': w.size, 'font-weight': 700 }, g), names[di]); });
+  }
+  if (F.signals) {
+    const s = F.signals, mkArrow = (p, dir) => { const g = mk('g', { style: 'cursor:pointer', transform: `translate(${p.x} ${p.y}) scale(${dir} 1)` }, svg), z = s.size; g.innerHTML = `<rect x="${-z}" y="${-z}" width="${z * 2}" height="${z * 2}" fill="transparent"/><path d="M${z * .9} ${-z * .55} L${-z * .1} ${-z * .55} L${-z * .1} ${-z * .95} L${-z * .95} 0 L${-z * .1} ${z * .95} L${-z * .1} ${z * .55} L${z * .9} ${z * .55} Z" fill="${s.off}" stroke="${s.color}" stroke-opacity=".35" stroke-width="3"/>`; return g.querySelector('path'); };
+    const L = mkArrow(s.left, 1), R = mkArrow(s.right, -1); let mode = 0;
+    const paint = on => { L.setAttribute('fill', (mode & 1) && on ? s.color : s.off); R.setAttribute('fill', (mode & 2) && on ? s.color : s.off); L.style.filter = (mode & 1) && on ? 'drop-shadow(0 0 14px ' + s.color + ')' : ''; R.style.filter = (mode & 2) && on ? 'drop-shadow(0 0 14px ' + s.color + ')' : ''; };
+    L.parentNode.onclick = () => { mode ^= 1; paint(true); }; R.parentNode.onclick = () => { mode ^= 2; paint(true); };
+    clearInterval(frameBlink); let on = true; frameBlink = setInterval(() => { on = !on; paint(on); }, 480);
+  }
+  if (F.media) {
+    const m = F.media, g = mk('g', {}, svg), z = m.size, c = m.color, has = !!(window.cardash && window.cardash.media);
+    const icons = { note: `<path d="M${-z * .15} ${z * .5} V${-z * .5} L${z * .45} ${-z * .65} V${z * .3}" fill="none" stroke="${c}" stroke-width="6" stroke-linejoin="round"/><circle cx="${-z * .32}" cy="${z * .52}" r="${z * .2}" fill="none" stroke="${c}" stroke-width="6"/><circle cx="${z * .28}" cy="${z * .34}" r="${z * .2}" fill="none" stroke="${c}" stroke-width="6"/>`,
+      prev: `<path d="M${z * .45} ${-z * .5} L${-z * .25} 0 L${z * .45} ${z * .5} Z M${-z * .45} ${-z * .5} V${z * .5}" fill="none" stroke="${c}" stroke-width="6" stroke-linejoin="round"/>`,
+      play: `<circle r="${z * .78}" fill="none" stroke="${c}" stroke-width="6"/><path d="M${-z * .22} ${-z * .38} L${z * .42} 0 L${-z * .22} ${z * .38} Z" fill="none" stroke="${c}" stroke-width="6" stroke-linejoin="round"/>`,
+      next: `<path d="M${-z * .45} ${-z * .5} L${z * .25} 0 L${-z * .45} ${z * .5} Z M${z * .45} ${-z * .5} V${z * .5}" fill="none" stroke="${c}" stroke-width="6" stroke-linejoin="round"/>`,
+      loop: `<path d="M${-z * .5} ${-z * .1} V${-z * .25} Q${-z * .5} ${-z * .45} ${-z * .3} ${-z * .45} H${z * .45} M${z * .25} ${-z * .65} L${z * .5} ${-z * .45} L${z * .25} ${-z * .25} M${z * .5} ${z * .1} V${z * .25} Q${z * .5} ${z * .45} ${z * .3} ${z * .45} H${-z * .45} M${-z * .25} ${z * .25} L${-z * .5} ${z * .45} L${-z * .25} ${z * .65}" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>` };
+    [['note', 'app'], ['prev', 'prev'], ['play', 'play'], ['next', 'next'], ['loop', 'loop']].forEach(([ic, cmd], i) => {
+      const b = mk('g', { transform: `translate(${m.x + (i - 2) * m.gap} ${m.y})`, style: 'cursor:pointer', opacity: has ? 1 : 0.4 }, g);
+      b.innerHTML = `<rect x="${-z}" y="${-z}" width="${z * 2}" height="${z * 2}" fill="transparent"/>${icons[ic]}`;
+      b.onclick = () => { if (!has) return; b.setAttribute('opacity', .5); setTimeout(() => b.setAttribute('opacity', 1), 140); try { window.cardash.media(cmd); } catch (e) { /* ignore */ } };
+    });
   }
   // tiles
   for (const t of F.tiles) {
@@ -558,7 +597,15 @@ function buildAnalog() {
   wrap.append(L, C, R);
   return wrap;
 }
+let fx = null, frameBlink = 0;
+function frameClock() {
+  if (!fx) return; const k = fx.k, n = new Date(), s = n.getSeconds(), m = n.getMinutes() + s / 60, hr = (n.getHours() % 12) + m / 60, set = (id, deg) => { const e = document.getElementById(id); if (e) e.setAttribute('transform', `rotate(${deg} ${k.cx} ${k.cy})`); };
+  set('fch', hr * 30); set('fcm', m * 6); set('fcs', s * 6);
+  const d = document.getElementById('fcdate'), mo = document.getElementById('fcmon'); if (d) d.textContent = n.getDate(); if (mo) mo.textContent = n.toLocaleDateString(S.lang === 'ar' ? 'ar-KW' : 'en-GB', { month: 'long' });
+}
+setInterval(frameClock, 1000);
 function analogClock() {
+  frameClock();
   const h = $('#hh'); if (!h) return;
   const n = new Date(), s = n.getSeconds(), m = n.getMinutes() + s / 60, hr = (n.getHours() % 12) + m / 60;
   h.style.transform = `rotate(${hr * 30}deg)`; $('#mm').style.transform = `rotate(${m * 6}deg)`; $('#ss').style.transform = `rotate(${s * 6}deg)`;

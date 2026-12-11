@@ -1,6 +1,6 @@
 {
   "name": "cardash",
-  "version": "0.1.20",
+  "version": "0.1.21",
   "description": "CarDash - OBD-II dashboard and diagnostics",
   "main": "src/main.js",
   "scripts": {

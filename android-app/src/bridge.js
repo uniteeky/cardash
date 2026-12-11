@@ -80,7 +80,9 @@ async function pollLoop(my) {
 // ---- imported themes: stored in localStorage (ZIP parsing happens in the page, shared validator) -------
 const themes = require('./themes-web');
 
+const MediaKeys = registerPlugin('MediaKeys');
 const api = {
+  media: async key => { try { await MediaKeys.send({ key }); } catch (e) { /* no player */ } },
   ports: async () => { try { return await listPorts(); } catch (e) { emit('log', 'scan: ' + e.message); return []; } },
   pids: async () => Object.entries(obd.PIDS).map(([id, d]) => ({ id: +id, key: d.key, en: d.en, ar: d.ar, unit: d.unit, min: d.min, max: d.max })),
   describe: async (code, lang) => dtc.describe(code, lang),
