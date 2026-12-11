@@ -21,14 +21,15 @@ function pickFile() {
 
 async function seed() {
   try {
-    if (localStorage.getItem('cardash_seeded') === '1') return;
-    const names = await (await fetch('themes/index.json')).json();
+    const idx = await (await fetch('themes/index.json')).json();
+    const names = idx.names || idx;
+    if (localStorage.getItem('cardash_seeded') === String(idx.stamp)) return;
     for (const n of names) {
       const buf = Buffer.from(await (await fetch('themes/' + encodeURIComponent(n))).arrayBuffer());
       const theme = T.build(T.readZip(buf, T.LIMITS, raw => inflateSync(new Uint8Array(raw))));
       await Filesystem.writeFile({ path: fileOf(theme.id), directory: Directory.Data, encoding: Encoding.UTF8, data: JSON.stringify(theme) });
     }
-    localStorage.setItem('cardash_seeded', '1');
+    localStorage.setItem('cardash_seeded', String(idx.stamp));
   } catch (e) { /* bundled themes are optional */ }
 }
 

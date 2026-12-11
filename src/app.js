@@ -357,9 +357,15 @@ function buildFrame(F) {
   } else frameSync = null;
   return out;
 }
+(function () {
+  const b = document.createElement('button'); b.id = 'framemenu'; b.textContent = '☰'; b.setAttribute('aria-label', 'menu');
+  b.onclick = () => document.body.classList.toggle('frame-peek');
+  document.body.appendChild(b);
+})();
 function frameMode() {
   const act = document.querySelector('#tabs button.on');
-  document.body.classList.toggle('frame-dash', S.layout === 'frame' && !!userFrame && (!act || act.dataset.tab === 'dash'));
+  const on = S.layout === 'frame' && !!userFrame && (!act || act.dataset.tab === 'dash');
+  document.body.classList.toggle('frame-dash', on); if (!on) document.body.classList.remove('frame-peek');
 }
 
 function buildDash() {

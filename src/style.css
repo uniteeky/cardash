@@ -184,10 +184,12 @@ header{flex:0 0 auto}
 .framesvg text{font-family:"Segoe UI",Roboto,Arial,sans-serif;user-select:none}
 .dashbox:has(.framesvg),#tab-dash.tab.on:has(.framesvg){height:100%}
 .dashbox:has(.framesvg){gap:0}
-body.frame-dash header{display:none}
+body.frame-dash:not(.frame-peek) header{display:none}
 body.frame-dash main{padding:0}
 .carprev{display:block;max-width:100%;max-height:130px;margin:6px auto;object-fit:contain;background:#0a0d12;border-radius:10px}
 
 .colgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:10px}.colrow{display:flex;align-items:center;gap:8px;font-size:13px}.colrow input[type=color]{width:40px;height:30px;padding:0;border:1px solid #2a323d;border-radius:6px;background:none}
 
 .framerow{position:relative;overflow:hidden;background:#05070b}.framerow>.framesvg{position:relative;z-index:1}.framebd{position:absolute;inset:-6%;background-size:cover;background-position:center;filter:blur(18px) brightness(.75) saturate(1.1);z-index:0}
+
+#framemenu{display:none;position:fixed;top:8px;left:8px;z-index:50;width:46px;height:46px;border-radius:14px;border:1px solid #ffffff30;background:#000000a0;color:#fff;font-size:24px;opacity:.55}body.frame-dash #framemenu{display:block}body.frame-peek #framemenu{opacity:.9}

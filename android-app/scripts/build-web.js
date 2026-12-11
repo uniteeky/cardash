@@ -9,7 +9,8 @@ for (const f of ['app.js', 'style.css', 'car.webp']) fs.copyFileSync(path.join(s
 const tdir = path.join(www, 'themes'); fs.mkdirSync(tdir, { recursive: true });
 const tsrc = path.join(root, '..', 'themes'), names = fs.readdirSync(tsrc).filter(f => f.endsWith('.cardashtheme'));
 for (const f of names) fs.copyFileSync(path.join(tsrc, f), path.join(tdir, f));
-fs.writeFileSync(path.join(tdir, 'index.json'), JSON.stringify(names));
+const stamp = require('crypto').createHash('md5').update(Buffer.concat(names.map(f => fs.readFileSync(path.join(tdir, f))))).digest('hex').slice(0, 12);
+fs.writeFileSync(path.join(tdir, 'index.json'), JSON.stringify({ stamp, names }));
 let html = fs.readFileSync(path.join(src, 'index.html'), 'utf8');
 // Same CSP, plus what the Capacitor WebView needs; bridge loads before app.js.
 html = html.replace('<script src="app.js">', '<script src="bridge.js"></script><script src="app.js">');
