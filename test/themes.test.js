@@ -75,6 +75,15 @@ test('frame theme (schema 2) builds with image, dials, tiles and nav', () => {
   assert.strictEqual(t.layout, 'frame'); assert.ok(t.frame.imageData.startsWith('data:image/webp;base64,'));
   assert.deepStrictEqual(t.frame.dials.map(d => d.key), ['speed', 'rpm']); assert.strictEqual(t.frame.tiles.length, 4); assert.ok(t.frame.nav.main);
 });
+test('all bundled frame themes build and fit the limits', () => {
+  const dir = path.join(__dirname, '..', 'themes');
+  const names = fs.readdirSync(dir).filter(f => f.endsWith('-frame.cardashtheme'));
+  assert.ok(names.length >= 5);
+  for (const n of names) {
+    const t = T.build(T.readZip(fs.readFileSync(path.join(dir, n))));
+    assert.strictEqual(t.layout, 'frame', n); assert.ok(t.carImage.startsWith('data:image/'), n); assert.ok(t.frame.dials.length >= 1 && t.frame.tiles.length >= 4, n);
+  }
+});
 test('frame spec rejects bad numbers, colours and unknown keys', () => {
   const base = () => JSON.parse(JSON.stringify({ image: 'assets/f.webp', width: 2560, height: 1440, dials: [{ key: 'speed', cx: 1, cy: 1, r: 100, max: 240, step: 20 }], tiles: [] }));
   const files = new Map([['assets/f.webp', Buffer.from([1])]]);

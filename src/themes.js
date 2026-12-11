@@ -83,14 +83,18 @@ function parseFrame(f, files) {
       uy: num(d.uy == null ? d.cy + 120 : d.uy, 0, 8000, 'uy'), usize: num(d.usize == null ? 44 : d.usize, 8, 300, 'usize'),
       unit: txt(d.unit, 12, ''), sub: txt(d.sub, 12, ''), suby: d.suby == null ? null : num(d.suby, 0, 8000, 'suby'),
       c1: col(d.c1, '#1d6bff'), c2: col(d.c2, '#6fe6ff'), cred: col(d.cred, '#e9423d'), nsize: num(d.nsize == null ? 38 : d.nsize, 8, 200, 'nsize'),
+      style: d.style === 'needle' ? 'needle' : 'arc', ticks: d.ticks !== false, nums: d.nums !== false, arc: d.arc !== false,
+      tick: col(d.tick, '#f2f5f8'), tick2: col(d.tick2, '#7e8a98'), numc: col(d.numc, '#e8eef5'), valc: col(d.valc, '#ffffff'), unitc: col(d.unitc, '#9aa5b1'),
+      track: col(d.track, '#18202a'), face1: col(d.face1, '#10151c'), face2: col(d.face2, '#05070a'), needlec: col(d.needlec, '#ff3b30'),
+      ring: d.ring ? col(d.ring, '#9aa5b1') : null, ringw: num(d.ringw == null ? 14 : d.ringw, 1, 80, 'ringw'), thick: num(d.thick == null ? 22 : d.thick, 2, 80, 'thick'),
     };
   });
   if (!out.dials.length) throw new Error('frame يحتاج عدادًا واحدًا على الأقل');
-  if (f.car) out.car = { x: num(f.car.x, 0, 8000, 'car.x'), y: num(f.car.y, 0, 8000, 'car.y'), w: num(f.car.w, 10, 8000, 'car.w'), glow: col(f.car.glow, '#ff3a1f') };
+  if (f.car) out.car = { x: num(f.car.x, 0, 8000, 'car.x'), y: num(f.car.y, 0, 8000, 'car.y'), w: num(f.car.w, 10, 8000, 'car.w'), ratio: f.car.ratio == null ? 0.64 : num(f.car.ratio, 0.1, 2, 'car.ratio'), glow: col(f.car.glow, '#ff3a1f') };
   if (f.clock) out.clock = { x: num(f.clock.x, 0, 8000, 'clock.x'), y: num(f.clock.y, 0, 8000, 'clock.y'), size: num(f.clock.size == null ? 90 : f.clock.size, 8, 400, 'clock.size'), cover: f.clock.cover ? { ...box(f.clock.cover, 'clock.cover'), fill: col(f.clock.cover.fill, '#04060a') } : null };
   out.tiles = (Array.isArray(f.tiles) ? f.tiles : []).slice(0, 8).map(t => {
     if (!t || !FRAME_KEYS.includes(t.key)) throw new Error('عنصر غير معروف في frame.tiles');
-    return { key: t.key, ...box(t, 'tile'), icon: ICONS.includes(t.icon) ? t.icon : 'none', accent: col(t.accent, '#6fe6ff') };
+    return { key: t.key, ...box(t, 'tile'), icon: ICONS.includes(t.icon) ? t.icon : 'none', accent: col(t.accent, '#6fe6ff'), fill: col(t.fill, '#0b1017'), line: col(t.line, '#2a323d'), txt: col(t.txt, '#ffffff'), lab: col(t.lab, '#c9d2dc') };
   });
   if (f.nav) {
     out.nav = {};
