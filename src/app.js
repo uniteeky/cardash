@@ -279,6 +279,13 @@ function buildFrame(F) {
       needle.innerHTML = `<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${FC('needle', d.needlec)}" stroke-width="9" stroke-linecap="round" filter="url(#fglow)"/>`;
       mk('circle', { cx: d.cx, cy: d.cy, r: 30, fill: '#3a424c', stroke: '#8d99a6', 'stroke-width': 5 }, svg);
       mk('circle', { cx: d.cx, cy: d.cy, r: 10, fill: '#cfd6de' }, svg);
+    } else if (d.needle !== false) {
+      // short tapered needle that sweeps between the digits and the ticks (digits stay readable on top)
+      const p = (rad, off) => polar(d.cx, d.cy, rad, a0 + off).map(n => n.toFixed(1)).join(',');
+      const tip = p(d.r - 58, 0), r0 = d.r * 0.46;
+      const [lx, ly] = polar(d.cx, d.cy, r0, a0 - 8), [rx, ry] = polar(d.cx, d.cy, r0, a0 + 8);
+      needle = mk('g', {}, svg);
+      needle.innerHTML = `<polygon points="${tip} ${lx.toFixed(1)},${ly.toFixed(1)} ${rx.toFixed(1)},${ry.toFixed(1)}" fill="${FC('needle', d.needlec)}" stroke="#000" stroke-opacity=".35" stroke-width="2" filter="url(#fglow)"/>`;
     }
     const val = mk('text', { x: d.cx, y: d.vy, 'text-anchor': 'middle', fill: cval, 'font-size': d.vsize, 'font-style': 'italic', 'font-weight': 800, 'letter-spacing': -3 }, svg);
     const unit = mk('text', { x: d.cx, y: d.uy, 'text-anchor': 'middle', fill: FC('unit', d.unitc), 'font-size': d.usize, 'font-weight': 600 }, svg);
@@ -429,6 +436,7 @@ function buildDash() {
   if (mt) for (const k of ['ambient', 'trip', 'range', 'cons']) if (tiles[k]) mt.appendChild(tiles[k]);
   clockTick();
   for (const k in lastVals) setValue(k, lastVals[k]);
+  if (userFrame && S.layout === 'frame') for (const k of ['speed', 'rpm']) if (!(k in lastVals)) setValue(k, 0);
   for (const k of ['speed', 'rpm']) { const g = gauges[k]; if (g && !(userFrame && S.layout === 'frame')) g.unit.textContent = unitOf(k, 'rpm'); }
   frameMode();
 }

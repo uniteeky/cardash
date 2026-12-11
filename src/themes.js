@@ -83,7 +83,7 @@ function parseFrame(f, files) {
       uy: num(d.uy == null ? d.cy + 120 : d.uy, 0, 8000, 'uy'), usize: num(d.usize == null ? 44 : d.usize, 8, 300, 'usize'),
       unit: txt(d.unit, 12, ''), sub: txt(d.sub, 12, ''), suby: d.suby == null ? null : num(d.suby, 0, 8000, 'suby'),
       c1: col(d.c1, '#1d6bff'), c2: col(d.c2, '#6fe6ff'), cred: col(d.cred, '#e9423d'), nsize: num(d.nsize == null ? 38 : d.nsize, 8, 200, 'nsize'),
-      style: d.style === 'needle' ? 'needle' : 'arc', ticks: d.ticks !== false, nums: d.nums !== false, arc: d.arc !== false,
+      style: d.style === 'needle' ? 'needle' : 'arc', needle: d.needle !== false, ticks: d.ticks !== false, nums: d.nums !== false, arc: d.arc !== false,
       tick: col(d.tick, '#f2f5f8'), tick2: col(d.tick2, '#7e8a98'), numc: col(d.numc, '#e8eef5'), valc: col(d.valc, '#ffffff'), unitc: col(d.unitc, '#9aa5b1'),
       track: col(d.track, '#18202a'), face1: col(d.face1, '#10151c'), face2: col(d.face2, '#05070a'), needlec: col(d.needlec, '#ff3b30'),
       ring: d.ring ? col(d.ring, '#9aa5b1') : null, ringw: num(d.ringw == null ? 14 : d.ringw, 1, 80, 'ringw'), thick: num(d.thick == null ? 22 : d.thick, 2, 80, 'thick'),

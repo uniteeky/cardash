@@ -165,19 +165,19 @@ THEMES = [
     dict(id='camaro-ss-frame', name='Camaro SS · Cluster Frame', nameAr='كامارو SS · كلستر بالإطار', ver='1.1.0', design='ref'),
     dict(id='neon-blue-frame', name='Neon Blue · Twin Gauges', nameAr='أزرق نيون · عدادان', ver='1.0.0', bezel=bezel_A, fill='#0a1530', line='#1f5fb0', acc='#37c4ff',
          dials=[dial('speed', 480, 660, 280, c1='#1d6bff', c2='#55e0ff', cred='#ff3b5c'), dial('rpm', 2086, 660, 280, c1='#1d6bff', c2='#55e0ff', cred='#ff3b5c')],
-         car=dict(x=1250, y=670, w=1000, ratio=.511, glow='#2aa8ff'), tiles=STD_TILES(('#ff6a5a', '#55e0ff', '#ffd24a')), nav=std_nav('#08101f', '#1f5fb0', '#37c4ff'), clock=STD_CLOCK('#060c18'), bg='#050a16'),
+         car=dict(x=1250, y=670, w=1000, ratio=.519, glow='#2aa8ff'), tiles=STD_TILES(('#ff6a5a', '#55e0ff', '#ffd24a')), nav=std_nav('#08101f', '#1f5fb0', '#37c4ff'), clock=STD_CLOCK('#060c18'), bg='#050a16'),
     dict(id='chrome-analog-frame', name='Chrome Analog · Needles', nameAr='كروم تناظري · إبر', ver='1.0.0', bezel=bezel_B,
          dials=[dial('speed', 480, 660, 280, style='needle', arc=False, face1='#1a1c20', face2='#08090b', tick='#f4f6f8', numc='#f1f3f5', vy=818, vsize=70, uy=872, usize=32, needlec='#ff3a2d', unitc='#ff5a4a'),
                 dial('rpm', 2086, 660, 280, style='needle', arc=False, face1='#1a1c20', face2='#08090b', tick='#f4f6f8', numc='#f1f3f5', vy=818, vsize=70, uy=872, usize=32, needlec='#ff3a2d', unitc='#ff5a4a', suby=925)],
-         car=dict(x=1290, y=670, w=1000, ratio=.511, glow='#ff6a2a'), tiles=STD_TILES(('#ff5a4a', '#cfd6de', '#ff5a4a')), nav=std_nav('#0a0b0e', '#4a5058', '#ff3a2d'), clock=STD_CLOCK('#08090b'), bg='#07080a'),
+         car=dict(x=1290, y=670, w=1000, ratio=.519, glow='#ff6a2a'), tiles=STD_TILES(('#ff5a4a', '#cfd6de', '#ff5a4a')), nav=std_nav('#0a0b0e', '#4a5058', '#ff3a2d'), clock=STD_CLOCK('#08090b'), bg='#07080a'),
     dict(id='eco-minimal-frame', name='Eco Minimal · Calm', nameAr='إيكو بسيط · هادئ', ver='1.0.0', bezel=bezel_C,
          dials=[dial('speed', 480, 660, 280, ticks=False, nums=False, vsize=180, vy=715, uy=815, c1='#2aa8ff', c2='#4be0c0', cred='#ff6a5a', face1='#0a1730', face2='#06101f', track='#10223d', thick=26, valc='#f4f9ff', unitc='#4be0c0'),
                 dial('rpm', 2086, 660, 280, ticks=False, nums=False, vsize=165, vy=712, uy=806, c1='#2aa8ff', c2='#4be0c0', cred='#ff6a5a', face1='#0a1730', face2='#06101f', track='#10223d', thick=26, valc='#f4f9ff', unitc='#4be0c0', suby=885)],
-         car=dict(x=1290, y=670, w=1000, ratio=.511, glow='#4be0c0'), tiles=STD_TILES(('#ff8a7a', '#4be0c0', '#ffd24a')), nav=std_nav('#08111f', '#244a7e', '#4be0c0'), clock=STD_CLOCK('#07101e'), bg='#08101c'),
+         car=dict(x=1290, y=670, w=1000, ratio=.519, glow='#4be0c0'), tiles=STD_TILES(('#ff8a7a', '#4be0c0', '#ffd24a')), nav=std_nav('#08111f', '#244a7e', '#4be0c0'), clock=STD_CLOCK('#07101e'), bg='#08101c'),
     dict(id='sport-red-frame', name='Sport Red · Hero Ring', nameAr='رياضي أحمر · عداد واحد كبير', ver='1.0.0', bezel=bezel_D,
          dials=[dial('speed', 1280, 640, 400, c1='#ff2a4a', c2='#ff9a3a', cred='#ffffff', vy=700, vsize=250, uy=800, usize=56, tick='#ffe9ec', max=240, step=20, nsize=40, valc='#ffffff', numc='#ffd5db', unitc='#ff7a8c', pad=3),
                 dial('rpm', 2180, 360, 150, vsize=70, vy=380, uy=435, usize=26, c1='#ff2a4a', c2='#ff9a3a', cred='#ff2a4a', nums=False, ticks=False, thick=16, valc='#ffffff', suby=470, sub='', face1='#12090c', face2='#070304', unitc='#ff7a8c')],
-         car=dict(x=1280, y=1224, w=680, ratio=.511, glow='#ff2a4a'),
+         car=dict(x=1280, y=1224, w=680, ratio=.519, glow='#ff2a4a'),
          tiles=[dict(key=k, x=120, y=330 + i * 200, w=500, h=170, r=24, icon=ic, accent='#ff4a64', fill='#12090c', line='#4a1620') for i, (k, ic) in enumerate([('coolant', 'temp'), ('fuel', 'fuel'), ('voltage', 'batt'), ('ambient', 'air')])] +
                [dict(key=k, x=1940, y=560 + i * 190, w=500, h=170, r=24, icon=ic, accent='#ff4a64', fill='#12090c', line='#4a1620') for i, (k, ic) in enumerate([('trip', 'road'), ('avgcons', 'fuel'), ('range', 'road')])],
          nav={'main': dict(x=120, y=48, w=1010, h=72, r=26, fill='#0d0709', line='#4a1620', accent='#ff2a4a'), 'side': dict(x=1500, y=48, w=492, h=72, r=26, fill='#0d0709', line='#4a1620', accent='#ff2a4a')},
@@ -199,7 +199,7 @@ def build(t, work):
     if t.get('design') == 'ref':
         z = zipfile.ZipFile(os.path.join(HERE, 'camaro-ss-frame-base.cardashtheme')); z.extract('assets/frame.webp', work)
         m = json.loads(z.read('theme.json'))
-        m['version'] = t['ver']; m['frame']['car'].update(x=1250, y=690, w=1000, ratio=.511)
+        m['version'] = t['ver']; m['frame']['car'].update(x=1250, y=690, w=1000, ratio=.519)
     else:
         surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c = cairo.Context(surf)
         holes = t['bezel'](c)
