@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob: mediastream:; script-src 'self'">
+<title>CarDash</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="bgimg"></div>
+<header>
+  <div class="brand">CarDash</div>
+  <nav id="tabs">
+    <button data-tab="dash" class="on" data-i="t_dash"></button>
+    <button data-tab="live" data-i="t_live"></button>
+    <button data-tab="data" data-i="t_data"></button>
+    <button data-tab="diag" data-i="t_diag"></button>
+    <button data-tab="yt" data-i="t_yt"></button>
+    <button data-tab="cam" data-i="t_cam"></button>
+    <button data-tab="set" data-i="t_set"></button>
+    <button data-tab="log" data-i="t_log"></button>
+  </nav>
+  <div class="conn">
+    <select id="port"></select>
+    <button id="refresh" title="refresh">⟳</button>
+    <button id="btnCam" data-i="cam_btn"></button>
+    <button id="btnConnect" class="primary" data-i="connect"></button>
+    <button id="btnDemo" data-i="demo"></button>
+    <button id="btnFs" data-ti="fs_btn" title="ملء الشاشة">⛶</button>
+    <span id="pill" class="pill off"></span>
+  </div>
+</header>
+
+<main>
+<section id="tab-dash" class="tab on">
+  <div id="dashbox" class="dashbox"></div>
+</section>
+
+<section id="tab-live" class="tab">
+  <p class="hint" data-i="live_hint"></p>
+  <table id="livetable"><thead><tr><th></th><th data-i="c_name"></th><th data-i="c_value"></th></tr></thead><tbody></tbody></table>
+</section>
+
+<section id="tab-data" class="tab">
+  <div class="bar">
+    <button id="btnScanAll" class="primary" data-i="d_scanall"></button>
+    <button id="btnSaveData" data-i="save"></button>
+    <span id="datamsg" class="hint"></span>
+  </div>
+  <p class="hint" data-i="d_scanhint"></p>
+  <table id="datatable"><thead><tr><th>PID</th><th data-i="c_name"></th><th data-i="c_value"></th><th>HEX</th></tr></thead><tbody></tbody></table>
+</section>
+
+<section id="tab-diag" class="tab">
+  <div class="bar">
+    <button id="btnScan" class="primary" data-i="scan"></button>
+    <button id="btnClear" class="danger" data-i="clear"></button>
+    <button id="btnSave" data-i="save"></button>
+    <button id="btnMods" data-i="m_scan"></button>
+    <button id="btnMis" data-i="m_misfire"></button>
+    <span id="diagmsg" class="hint"></span>
+  </div>
+  <p class="hint" data-i="m_hint"></p>
+  <div id="diagout" class="cards"></div>
+</section>
+
+<section id="tab-yt" class="tab">
+  <div class="bar">
+    <button id="ytback">◀</button><button id="ythome">⌂</button>
+    <input id="ytq" type="text" dir="auto" data-ph="yt_ph" style="flex:1;min-width:200px">
+    <button id="ytgo" class="primary" data-i="yt_go"></button>
+    <label class="chk"><input type="checkbox" id="ytlock"> <span data-i="yt_lock"></span></label>
+    <span id="ytmsg" class="hint"></span>
+  </div>
+  <div class="ytwrap"><webview id="ytview" partition="persist:yt" src="about:blank"></webview><div id="ytblock"><p data-i="yt_blocked"></p></div></div>
+  <p class="hint" data-i="yt_hint"></p>
+</section>
+
+<section id="tab-cam" class="tab">
+  <div class="bar">
+    <select id="camsel"></select>
+    <button id="camrefresh" title="refresh">⟳</button>
+    <button id="camstart" class="primary" data-i="cam_start"></button>
+    <button id="camstop" data-i="cam_stop"></button>
+    <button id="camfull" data-i="cam_full"></button>
+  </div>
+  <div class="bar">
+    <label class="row"><input type="checkbox" id="cammirror"> <span data-i="cam_mirror"></span></label>
+    <label class="row"><input type="checkbox" id="camguides"> <span data-i="cam_guides"></span></label>
+  </div>
+  <div class="bar">
+    <button id="recbtn" class="danger" data-i="rec_start"></button>
+    <label class="row"><span data-i="rec_seg"></span> <select id="recmin"><option value="1">1</option><option value="3">3</option><option value="5">5</option><option value="10">10</option></select></label>
+    <label class="row"><span data-i="rec_max"></span> <select id="recgb"><option value="2">2</option><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="50">50</option></select></label>
+    <button id="recfolder" data-i="rec_folder"></button>
+    <label class="row"><input type="checkbox" id="autorec"> <span data-i="rec_auto"></span></label>
+  </div>
+  <p class="hint" data-i="rec_hint"></p>
+  <p id="camerr" class="hint"></p>
+  <div class="camwrap"><video id="camv" autoplay muted playsinline></video></div>
+  <p class="hint" data-i="cam_hint"></p>
+</section>
+
+<section id="tab-set" class="tab">
+  <div class="cards">
+    <div class="card"><h3 data-i="s_lang"></h3>
+      <select id="lang"><option value="ar">العربية</option><option value="en">English</option></select></div>
+    <div class="card"><h3 data-i="s_theme"></h3>
+      <div id="themes" class="swatches"></div>
+      <label class="row"><span data-i="s_accent"></span><input type="color" id="accent"></label>
+      <label class="row"><span data-i="s_bg"></span><input type="file" id="bgfile" accept="image/*"></label>
+      <button id="bgclear" data-i="s_bgclear"></button>
+    </div>
+    <div class="card"><h3 data-i="s_imp"></h3>
+      <button id="thimp" class="primary" data-i="th_import"></button>
+      <div id="thlist" class="thlist"></div>
+      <p id="thmsg" class="hint"></p>
+      <p class="hint" data-i="th_hint"></p>
+    </div>
+    <div class="card"><h3 data-i="s_layout"></h3>
+      <select id="layout"><option value="classic" data-i="l_classic"></option><option value="grid" data-i="l_grid"></option><option value="decor" data-i="l_decor"></option><option value="analog" data-i="l_analog"></option><option value="cockpit" data-i="l_cockpit"></option><option value="center" data-i="l_center"></option><option value="camaro" data-i="l_camaro"></option></select>
+      <label class="row"><span data-i="s_redline"></span><input type="number" id="redline" min="3000" max="9000" step="100"></label>
+    </div>
+    <div class="card"><h3 data-i="s_alarm"></h3>
+      <label class="row"><span data-i="s_alarmon"></span><input type="checkbox" id="alarmon"></label>
+      <label class="row"><span data-i="s_alarmt"></span><input type="number" id="alarmt" min="90" max="130" step="1"></label>
+      <button id="alarmtest" data-i="s_alarmtest"></button>
+    </div>
+    <div class="card"><h3 data-i="s_fuel"></h3>
+      <label class="row"><span data-i="s_tank"></span><input type="number" id="tankl" min="10" max="200" step="1"></label>
+      <label class="row"><span data-i="s_afr"></span><input type="number" id="afr" min="10" max="20" step="0.1"></label>
+      <label class="row"><span data-i="s_fcorr"></span><input type="number" id="fcorr" min="0.5" max="1.5" step="0.01"></label>
+      <button id="tripreset" data-i="s_tripreset"></button>
+      <p class="hint" data-i="s_fuelhint"></p>
+    </div>
+    <div class="card"><h3 data-i="s_units"></h3>
+      <label class="row"><span data-i="s_speed"></span><select id="uspeed"><option value="kmh">km/h</option><option value="mph">mph</option></select></label>
+      <label class="row"><span data-i="s_temp"></span><select id="utemp"><option value="c">°C</option><option value="f">°F</option></select></label>
+    </div>
+    <div class="card"><h3 data-i="s_conn"></h3>
+      <label class="row"><span data-i="s_baud"></span><select id="baud"><option>38400</option><option>9600</option><option>115200</option><option>500000</option></select></label>
+      <p class="hint" data-i="s_conn_hint"></p>
+    </div>
+  </div>
+</section>
+
+<section id="tab-log" class="tab"><pre id="logbox"></pre></section>
+</main>
+<div id="camfs" hidden>
+  <video id="camfv" autoplay muted playsinline></video>
+  <svg id="camguide" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M18 100 L38 38 M82 100 L62 38" /><path d="M24 80 H76" class="g3"/><path d="M29 66 H71" class="g2"/><path d="M34 52 H66" class="g1"/></svg>
+  <button id="recfsbtn" class="danger" data-i="rec_start"></button>
+  <button id="camclose" class="danger" data-i="cam_close"></button>
+  <div id="recind"></div>
+  <div id="camfsmsg"></div>
+</div>
+<div id="alarm"><div><h1 data-i="al_title"></h1><div id="alarmtemp" class="at"></div><p data-i="al_msg"></p><button id="alarmmute" class="primary" data-i="al_mute"></button></div></div>
+<script src="app.js"></script>
+
+</body>
+</html>

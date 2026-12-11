@@ -1,0 +1,7 @@
+{
+  "appId": "app.cardash.dash",
+  "appName": "CarDash",
+  "webDir": "www",
+  "android": { "allowMixedContent": false },
+  "server": { "androidScheme": "https" }
+}

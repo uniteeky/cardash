@@ -1,0 +1,23 @@
+{
+  "name": "cardash-android",
+  "version": "0.1.12",
+  "private": true,
+  "description": "CarDash for Android (Capacitor wrapper)",
+  "scripts": {
+    "sync": "node scripts/build-web.js && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/filesystem": "^8.0.0",
+    "@capacitor/share": "^8.0.0",
+    "@e-is/capacitor-bluetooth-serial": "8.0.0",
+    "buffer": "^6.0.3",
+    "fflate": "^0.8.4",
+    "path-browserify": "^1.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0",
+    "esbuild": "^0.25.0"
+  }
+}

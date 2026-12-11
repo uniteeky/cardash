@@ -1,0 +1,16 @@
+'use strict';
+const assert = require('assert');
+const fs = require('fs'); const os = require('os'); const path = require('path');
+const { RecStore } = require('../src/recorder');
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cardash-rec-'));
+const r = new RecStore(dir);
+const mk = (name, kb, ageMin) => { const f = path.join(dir, name); fs.writeFileSync(f, Buffer.alloc(kb * 1024)); const t = new Date(Date.now() - ageMin * 60000); fs.utimesSync(f, t, t); return f; };
+const oldest = mk('CarDash-20260101-000001.webm', 100, 50), mid = mk('CarDash-20260101-000002.webm', 100, 30), newest = mk('CarDash-20260101-000003.webm', 100, 10);
+const foreign = path.join(dir, 'holiday.mp4'); fs.writeFileSync(foreign, Buffer.alloc(900 * 1024));
+const removed = r.prune(150 * 1024);
+assert.deepStrictEqual(removed, [oldest, mid]); assert.ok(fs.existsSync(newest) && fs.existsSync(foreign), 'newest and foreign files must survive');
+const f = r.start(new Date(2026, 11, 10, 22, 5, 9)); assert.ok(f.endsWith('CarDash-20260110-220509.webm'.replace('20260110', '20261210')));
+r.append(Buffer.from('abc')); r.append(Buffer.from('def')); r.end(); assert.strictEqual(fs.readFileSync(f, 'utf8'), 'abcdef');
+r.start(new Date(2026, 11, 10, 22, 10, 9)); assert.deepStrictEqual(r.prune(0).includes(r.file), false, 'the file being written is never pruned'); r.end();
+fs.rmSync(dir, { recursive: true, force: true });
+console.log('ok - recorder: segment naming, appends, pruning oldest only, foreign files untouched\n1 recorder test passed');

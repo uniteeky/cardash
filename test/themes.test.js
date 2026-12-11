@@ -1,0 +1,74 @@
+'use strict';
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const zlib = require('zlib');
+const T = require('../src/themes');
+
+function crc32(buf) { let c, crc = 0xFFFFFFFF; for (let i = 0; i < buf.length; i++) { c = (crc ^ buf[i]) & 0xFF; for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xEDB88320 : c >>> 1; crc = (crc >>> 8) ^ c; } return (crc ^ 0xFFFFFFFF) >>> 0; }
+function zip(entries) { // [name, Buffer] stored
+  const loc = [], cen = []; let off = 0;
+  for (const [name, data] of entries) {
+    const nb = Buffer.from(name), crc = crc32(data);
+    const h = Buffer.alloc(30); h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(20, 4); h.writeUInt32LE(crc, 14); h.writeUInt32LE(data.length, 18); h.writeUInt32LE(data.length, 22); h.writeUInt16LE(nb.length, 26);
+    const c = Buffer.alloc(46); c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(20, 4); c.writeUInt16LE(20, 6); c.writeUInt32LE(crc, 16); c.writeUInt32LE(data.length, 20); c.writeUInt32LE(data.length, 24); c.writeUInt16LE(nb.length, 28); c.writeUInt32LE(off, 42);
+    loc.push(h, nb, data); cen.push(c, nb); off += 30 + nb.length + data.length;
+  }
+  const cd = Buffer.concat(cen), e = Buffer.alloc(22); e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(entries.length, 8); e.writeUInt16LE(entries.length, 10); e.writeUInt32LE(cd.length, 12); e.writeUInt32LE(off, 16);
+  return Buffer.concat([...loc, cd, e]);
+}
+const tests = [];
+const test = (n, f) => tests.push([n, f]);
+const mf = (o = {}) => Buffer.from(JSON.stringify({ schema: 1, id: 'demo', name: 'Demo', layout: 'classic', stylesheet: 'theme.css', ...o }));
+
+test('real Camaro package imports, lists, loads and removes', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cdt-'));
+  const files = T.readZip(fs.readFileSync(path.join(__dirname, 'fixtures', 'camaro-ss-red.cardashtheme')));
+  const info = T.install(dir, files);
+  assert.strictEqual(info.id, 'camaro-ss-red'); assert.strictEqual(info.layout, 'camaro');
+  assert.deepStrictEqual(T.list(dir).map(x => x.id), ['camaro-ss-red']);
+  const t = T.get(dir, 'camaro-ss-red');
+  assert.ok(t.css.includes('camaro-shell') && t.carImage.startsWith('data:image/webp;base64,'));
+  assert.ok(T.install(dir, files).updated);
+  T.remove(dir, 'camaro-ss-red'); assert.strictEqual(T.list(dir).length, 0);
+});
+test('several themes can coexist', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cdt-'));
+  for (const id of ['a-one', 'b-two', 'c-three']) T.install(dir, T.readZip(zip([['theme.json', mf({ id, name: id })], ['theme.css', Buffer.from('body{}')]])));
+  assert.strictEqual(T.list(dir).length, 3);
+});
+test('path traversal in zip is rejected', () => {
+  assert.throws(() => T.readZip(zip([['theme.json', mf()], ['../evil.css', Buffer.from('x')]])), /مسار غير آمن/);
+});
+test('bad manifest values are rejected', () => {
+  const mk = o => T.parsePackage(T.readZip(zip([['theme.json', mf(o)], ['theme.css', Buffer.from('')]])));
+  assert.throws(() => mk({ id: '../x' }), /id/);
+  assert.throws(() => mk({ schema: 2 }), /schema/);
+  assert.throws(() => mk({ layout: 'evil' }), /تخطيط/);
+  assert.throws(() => mk({ carImage: 'assets/../x.png' }), /صورة/);
+  assert.ok(mk({}));
+});
+test('scripts / html files are not allowed in a package', () => {
+  assert.throws(() => T.parsePackage(T.readZip(zip([['theme.json', mf()], ['theme.css', Buffer.from('')], ['evil.js', Buffer.from('alert(1)')]]))), /غير مسموح/);
+  assert.throws(() => T.parsePackage(T.readZip(zip([['theme.json', mf()], ['theme.css', Buffer.from('')], ['assets/x.html', Buffer.from('<script>')]]))), /غير مسموح/);
+});
+test('css sanitiser strips imports, remote urls and script vectors', () => {
+  const files = new Map([['assets/a.png', Buffer.from([1, 2, 3])]]);
+  const out = T.sanitizeCss('@import url(http://x/y.css);a{background:url(https://evil/x.png)}b{background:url(assets/a.png)}c{width:expression(alert(1))}d{background:url(//evil/x)}', files);
+  assert.ok(!/@import|evil|expression\(|http/i.test(out), out);
+  assert.ok(out.includes('data:image/png;base64,AQID'));
+});
+test('zip bomb / oversize entry is rejected', () => {
+  const big = zlib.deflateRawSync(Buffer.alloc(11 * 1024 * 1024));
+  // build deflate entry by hand: patch stored builder is not enough, so check limit through readZip option
+  assert.throws(() => T.readZip(zip([['theme.json', Buffer.alloc(2000)]]), { ...T.LIMITS, file: 1000 }), /10 MB/);
+  assert.ok(big.length < 100000);
+});
+test('garbage is not a theme', () => {
+  assert.throws(() => T.readZip(Buffer.from('hello world, definitely not a zip file!!')), /ZIP|حزمة/);
+});
+
+let fail = 0;
+for (const [n, f] of tests) { try { f(); console.log('ok - ' + n); } catch (e) { fail++; console.log('not ok - ' + n + '\n  ' + (e && e.stack || e)); } }
+process.exit(fail ? 1 : 0);

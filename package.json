@@ -1,0 +1,41 @@
+{
+  "name": "cardash",
+  "version": "0.1.12",
+  "description": "CarDash - OBD-II dashboard and diagnostics",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/obd.test.js && node test/connect.test.js && node test/recorder.test.js && node test/themes.test.js",
+    "dist": "electron-builder --win zip --x64"
+  },
+  "build": {
+    "appId": "local.cardash.app",
+    "productName": "CarDash",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "asarUnpack": [
+      "**/node_modules/@serialport/**",
+      "**/*.node"
+    ],
+    "npmRebuild": false
+  },
+  "dependencies": {
+    "serialport": "^13.0.0"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}
