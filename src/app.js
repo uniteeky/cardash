@@ -367,6 +367,7 @@ function buildDash() {
     row.className = 'gauges framerow';
     fobj = buildFrame(userFrame);
     row.append(fobj.svg);
+    row.classList.add('framerow'); const bd = document.createElement('div'); bd.className = 'framebd'; bd.style.backgroundImage = `url(${userFrame.imageData})`; row.prepend(bd);
   } else if (S.layout === 'camaro') {
     row.className = 'gauges camaro-row';
     camaro = buildCamaro();
