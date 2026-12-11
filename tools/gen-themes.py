@@ -94,25 +94,38 @@ STD_CLOCK = lambda fill: dict(x=1276, y=202, size=92, cover=dict(x=1016, y=128, 
 HOLES_STD = [dict(type='circle', cx=480, cy=660, r=301), dict(type='circle', cx=2086, cy=660, r=301), dict(type='rrect', x=770, y=400, w=1040, h=540, r=50)]
 
 
-def bezel_A(c):  # NEON BLUE: glass dark navy + glowing cyan rings
-    c.set_source(vgrad(c, 0, H, [(0, '#050a16'), (.5, '#091226'), (1, '#04070f')])); c.paint()
-    c.set_line_width(1)
-    for x in range(0, W, 64):  # faint grid
-        c.move_to(x, 0); c.line_to(x, H); c.set_source_rgba(*hexc('#1d3a6b', .12)); c.stroke()
-    for y in range(0, H, 64):
-        c.move_to(0, y); c.line_to(W, y); c.stroke()
+def bezel_A(c, acc='#2aa8ff', acc2='#1f7fe0', top='#37c4ff', hot='#ff3b5c', grid='#1d3a6b', stops=('#050a16', '#091226', '#04070f'), hexgrid=False):  # NEON: glass dark + glowing rings
+    c.set_source(vgrad(c, 0, H, [(0, stops[0]), (.5, stops[1]), (1, stops[2])])); c.paint()
+    c.set_line_width(1.5)
+    if hexgrid:
+        R = 70
+        for row in range(-1, int(H / (R * 1.5)) + 2):
+            for col in range(-1, int(W / (R * 1.732)) + 2):
+                x = col * R * 1.732 + (R * .866 if row % 2 else 0); y = row * R * 1.5
+                c.new_path()
+                for k in range(6):
+                    ang = math.radians(60 * k + 30); px, py = x + R * .96 * math.cos(ang), y + R * .96 * math.sin(ang)
+                    c.line_to(px, py) if k else c.move_to(px, py)
+                c.close_path(); c.set_source_rgba(*hexc(grid, .35)); c.stroke()
+    else:
+        for x in range(0, W, 64):
+            c.move_to(x, 0); c.line_to(x, H); c.set_source_rgba(*hexc(grid, .12)); c.stroke()
+        for y in range(0, H, 64):
+            c.move_to(0, y); c.line_to(W, y); c.stroke()
     for cx in (480, 2086):
         c.arc(cx, 660, 372, 0, 6.3); c.set_source(vgrad(c, 290, 1030, [(0, '#0f1a30'), (1, '#050810')])); c.fill()
-        glow(c, lambda cx=cx: c.arc(cx, 660, 328, 0, 6.3) or None, '#2aa8ff', 5)
+        glow(c, lambda cx=cx: c.arc(cx, 660, 328, 0, 6.3) or None, acc, 5)
         c.arc(cx, 660, 314, 0, 6.3); c.set_source_rgba(*hexc('#000', .8)); c.set_line_width(24); c.stroke()
     for (x, y, w, h) in ((740, 370, 1100, 600),):
-        glow(c, lambda: rr(c, x, y, w, h, 64), '#1f7fe0', 3, 5, .4)
-    glow(c, lambda: (c.move_to(1020, 112), c.curve_to(1160, 60, 1400, 60, 1540, 112)), '#37c4ff', 5)
-    glow(c, lambda: (c.move_to(700, 1262), c.curve_to(1000, 1336, 1560, 1336, 1860, 1262)), '#2aa8ff', 5)
-    for k in range(7):  # base light pips
-        c.arc(1100 + k * 60, 1380, 7, 0, 6.3); c.set_source_rgba(*hexc('#37c4ff', .25 + .1 * k)); c.fill()
-    tile_plate(c, 500, 980, 1560, 214, 36, '#2a7fd0', '#060c18')
+        glow(c, lambda: rr(c, x, y, w, h, 64), acc2, 3, 5, .4)
+    glow(c, lambda: (c.move_to(700, 1262), c.curve_to(1000, 1336, 1560, 1336, 1860, 1262)), acc, 5)
+    tile_plate(c, 500, 980, 1560, 214, 36, acc2, '#060c18')
+    cluster_extras(c, dict(acc=acc, hot=hot))
     return HOLES_STD
+
+
+bezel_E = lambda c: bezel_A(c, acc='#19e6ff', acc2='#0aa5c2', hot='#ff9a3a', grid='#19e6ff', stops=('#02080d', '#041722', '#02070b'), hexgrid=True)
+bezel_F = lambda c: bezel_A(c, acc='#b44cff', acc2='#7a2fd0', hot='#ff3fa4', grid='#5a2a9a', stops=('#0a0614', '#140a26', '#06030d'))
 
 
 def bezel_B(c):  # CHROME ANALOG: carbon + brushed chrome rings
@@ -130,6 +143,7 @@ def bezel_B(c):  # CHROME ANALOG: carbon + brushed chrome rings
         c.move_to(x - 11, y - 3); c.line_to(x + 11, y + 3); c.set_source_rgba(0, 0, 0, .8); c.set_line_width(4); c.stroke()
     c.move_to(660, 1300); c.line_to(1900, 1300); c.set_source_rgba(*hexc('#e23a2f', .9)); c.set_line_width(6); c.stroke()
     tile_plate(c, 500, 980, 1560, 214, 36, '#9aa3ad', '#0a0b0e')
+    cluster_extras(c, dict(acc='#c9d0d9', hot='#ff3a2d'), arcs=())
     return HOLES_STD
 
 
@@ -142,6 +156,7 @@ def bezel_C(c):  # ECO MINIMAL: calm deep blue, soft glass
     glow(c, lambda: (c.move_to(980, 1270), c.curve_to(1160, 1320, 1400, 1320, 1580, 1270)), '#4be0c0', 4, 5, .5)
     rr(c, 800, 380, 960, 580, 80); c.set_source_rgba(*hexc('#244a7e', .45)); c.set_line_width(3); c.stroke()
     tile_plate(c, 500, 980, 1560, 214, 40, '#244a7e', '#08111f')
+    cluster_extras(c, dict(acc='#4be0c0', hot='#ff8a7a'))
     return HOLES_STD
 
 
@@ -156,9 +171,70 @@ def bezel_D(c):  # SPORT RED: single hero ring, side panels
     rr(c, 880, 1035, 800, 378, 70); c.set_source_rgba(*hexc('#0a0507', .9)); c.fill_preserve(); c.set_source_rgba(*hexc('#4a1620', .8)); c.set_line_width(3); c.stroke()
     c.arc(2180, 360, 190, 0, 6.3); c.set_source_rgba(0, 0, 0, .7); c.fill()
     glow(c, lambda: c.arc(2180, 360, 182, 0, 6.3) or None, '#ff2a4a', 4, 6, .45)
-    glow(c, lambda: (c.move_to(120, 1220), c.line_to(560, 1220)), '#ff2a4a', 4, 5, .45)
-    glow(c, lambda: (c.move_to(2000, 1220), c.line_to(2440, 1220)), '#ff2a4a', 4, 5, .45)
+    cluster_extras(c, dict(acc='#ff2a4a', hot='#ff2a4a'), vy=1190, plate_text=False, arcs=((1280, 640, 470),))
     return [dict(type='circle', cx=1280, cy=640, r=421), dict(type='circle', cx=2180, cy=360, r=171), dict(type='rrect', x=900, y=1055, w=760, h=338, r=56)]
+
+
+
+# ---------------------------------------------------------------- shared cluster components (frame, crown, light lines, LED vents, plate, logos, arcs)
+FONT = '/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'
+
+
+def vent_bars(c, x, y, mirror, pal, n=5):
+    for i in range(n):
+        last = i == n - 1
+        col = pal['hot'] if last else pal['acc']
+        w = 300 - i * 14 - (0 if not last else 40)
+        by = y + i * 42; sk = 56
+        c.new_path()
+        if not mirror:
+            c.move_to(x + 40 * i * 0.4, by); c.line_to(x + w + sk, by); c.line_to(x + w, by + 24); c.line_to(x + 40 * i * 0.4 - sk * .0, by + 24)
+        else:
+            X = 2560 - x
+            c.move_to(X - 40 * i * 0.4, by); c.line_to(X - w - sk, by); c.line_to(X - w, by + 24); c.line_to(X - 40 * i * 0.4, by + 24)
+        c.close_path(); c.set_source_rgba(*hexc(col, .30)); c.set_line_width(14); c.stroke_preserve()
+        g = cairo.LinearGradient(x, by, x + w, by); g.add_color_stop_rgba(0, *hexc(col, .95)); g.add_color_stop_rgba(1, *hexc(col, .55)); c.set_source(g); c.fill()
+
+
+def cluster_extras(c, pal, vy=1085, with_vents=True, plate_text=True, arcs=((480, 660, 330), (2086, 660, 330))):
+    acc, hot, metal = pal['acc'], pal['hot'], pal.get('metal', '#2a2f37')
+    # black metal frame wrapping everything
+    g = cairo.LinearGradient(0, 0, 0, H); g.add_color_stop_rgba(0, *hexc('#3a404a')); g.add_color_stop_rgba(.5, *hexc('#14171c')); g.add_color_stop_rgba(1, *hexc('#2a2f37'))
+    rr(c, 26, 56, W - 52, H - 112, 210); c.set_source(g); c.set_line_width(46); c.stroke()
+    rr(c, 50, 80, W - 100, H - 160, 190); c.set_source_rgba(0, 0, 0, .75); c.set_line_width(5); c.stroke()
+    rr(c, 8, 38, W - 16, H - 76, 225); c.set_source_rgba(*hexc('#9aa3ae', .35)); c.set_line_width(3); c.stroke()
+    # crown (top housing) with accent edge
+    c.new_path(); c.move_to(760, 40); c.curve_to(860, 40, 880, 120, 960, 120); c.line_to(1600, 120); c.curve_to(1680, 120, 1700, 40, 1800, 40); c.line_to(1800, 0); c.line_to(760, 0); c.close_path()
+    c.set_source_rgba(*hexc('#0b0d11')); c.fill()
+    glow(c, lambda: (c.move_to(870, 78), c.curve_to(900, 118, 940, 134, 1010, 134), c.line_to(1550, 134), c.curve_to(1620, 134, 1660, 118, 1690, 78)), acc, 4, 5, .5)
+    rr(c, 990, 110, 580, 160, 54); c.set_source_rgba(*hexc('#07090c')); c.fill_preserve(); c.set_source_rgba(*hexc('#3b424d', .9)); c.set_line_width(4); c.stroke()
+    # light lines in the top corners + around the bottom plate
+    glow(c, lambda: (c.move_to(110, 214), c.line_to(580, 156)), hot, 7, 6, .55)
+    glow(c, lambda: (c.move_to(W - 110, 214), c.line_to(W - 580, 156)), hot, 7, 6, .55)
+    # bottom plate
+    c.new_path(); c.move_to(760, H - 8); c.line_to(900, H - 96); c.line_to(1660, H - 96); c.line_to(1800, H - 8); c.close_path()
+    c.set_source(vgrad(c, H - 96, H, [(0, '#23282f'), (1, '#0b0d11')])); c.fill()
+    glow(c, lambda: (c.move_to(880, H - 92), c.line_to(1000, H - 92)), hot, 5, 5, .6)
+    glow(c, lambda: (c.move_to(1560, H - 92), c.line_to(1680, H - 92)), hot, 5, 5, .6)
+    c.select_font_face('Poppins', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+    try:
+        ft = cairo.ToyFontFace('Poppins', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+    except Exception:
+        ft = None
+    c.set_font_size(44); txt = 'C A R D A S H'; ext = c.text_extents(txt)
+    if plate_text: c.move_to(1280 - ext[2] / 2, H - 38); c.set_source_rgba(*hexc('#c9d0d9', .95)); c.show_text(txt)
+    # logos (original): left emblem, right word mark
+    for k in range(2):
+        c.new_path(); c.move_to(130, 128 + k * 26); c.line_to(190, 84 + k * 26); c.line_to(250, 128 + k * 26)
+        c.set_source_rgba(*hexc(hot, .95 - k * .35)); c.set_line_width(12 - k * 4); c.set_line_join(cairo.LINE_JOIN_ROUND); c.stroke()
+    c.set_font_size(38); c.move_to(W - 420, 108); c.set_source_rgba(*hexc('#d5dbe3', .9)); c.show_text('CARDASH')
+    c.set_font_size(26); c.move_to(W - 372, 146); c.set_source_rgba(*hexc(hot, 1)); c.show_text('//  S P O R T')
+    # LED vents
+    if with_vents:
+        vent_bars(c, 100, vy, False, pal); vent_bars(c, 100, vy, True, pal)
+    # accent brackets (arcs) over each dial
+    for (cx, cy, r) in arcs:
+        glow(c, lambda cx=cx, cy=cy, r=r: c.arc(cx, cy, r, math.radians(205), math.radians(335)) or None, acc, 8, 7, .6)
 
 
 THEMES = [
@@ -174,6 +250,12 @@ THEMES = [
          dials=[dial('speed', 480, 660, 280, ticks=False, nums=False, vsize=180, vy=715, uy=815, c1='#2aa8ff', c2='#4be0c0', cred='#ff6a5a', face1='#0a1730', face2='#06101f', track='#10223d', thick=26, valc='#f4f9ff', unitc='#4be0c0'),
                 dial('rpm', 2086, 660, 280, ticks=False, nums=False, vsize=165, vy=712, uy=806, c1='#2aa8ff', c2='#4be0c0', cred='#ff6a5a', face1='#0a1730', face2='#06101f', track='#10223d', thick=26, valc='#f4f9ff', unitc='#4be0c0', suby=885)],
          car=dict(x=1290, y=670, w=1000, ratio=.519, glow='#4be0c0'), tiles=STD_TILES(('#ff8a7a', '#4be0c0', '#ffd24a')), nav=std_nav('#08111f', '#244a7e', '#4be0c0'), clock=STD_CLOCK('#07101e'), bg='#08101c'),
+    dict(id='hex-cyan-frame', name='Hex Cyan · Twin Gauges', nameAr='سداسي سيان · عدادان', ver='1.0.0', bezel=bezel_E,
+         dials=[dial('speed', 480, 660, 280, c1='#0aa5c2', c2='#7dffee', cred='#ff9a3a'), dial('rpm', 2086, 660, 280, c1='#0aa5c2', c2='#7dffee', cred='#ff9a3a')],
+         car=dict(x=1250, y=670, w=1000, ratio=.519, glow='#19e6ff'), tiles=STD_TILES(('#ff9a3a', '#7dffee', '#ffd24a')), nav=std_nav('#04121a', '#0aa5c2', '#19e6ff'), clock=STD_CLOCK('#03090d'), bg='#02080d'),
+    dict(id='violet-pulse-frame', name='Violet Pulse · Twin Gauges', nameAr='بنفسجي نابض · عدادان', ver='1.0.0', bezel=bezel_F,
+         dials=[dial('speed', 480, 660, 280, c1='#7a2fd0', c2='#e08cff', cred='#ff3fa4'), dial('rpm', 2086, 660, 280, c1='#7a2fd0', c2='#e08cff', cred='#ff3fa4')],
+         car=dict(x=1250, y=670, w=1000, ratio=.519, glow='#b44cff'), tiles=STD_TILES(('#ff3fa4', '#e08cff', '#ffd24a')), nav=std_nav('#0d0818', '#7a2fd0', '#b44cff'), clock=STD_CLOCK('#080410'), bg='#0a0614'),
     dict(id='sport-red-frame', name='Sport Red · Hero Ring', nameAr='رياضي أحمر · عداد واحد كبير', ver='1.0.0', bezel=bezel_D,
          dials=[dial('speed', 1280, 640, 400, c1='#ff2a4a', c2='#ff9a3a', cred='#ffffff', vy=700, vsize=250, uy=800, usize=56, tick='#ffe9ec', max=240, step=20, nsize=40, valc='#ffffff', numc='#ffd5db', unitc='#ff7a8c', pad=3),
                 dial('rpm', 2180, 360, 150, vsize=70, vy=380, uy=435, usize=26, c1='#ff2a4a', c2='#ff9a3a', cred='#ff2a4a', nums=False, ticks=False, thick=16, valc='#ffffff', suby=470, sub='', face1='#12090c', face2='#070304', unitc='#ff7a8c')],
