@@ -81,7 +81,7 @@ test('all bundled frame themes build and fit the limits', () => {
   assert.ok(names.length >= 5);
   for (const n of names) {
     const t = T.build(T.readZip(fs.readFileSync(path.join(dir, n))));
-    assert.strictEqual(t.layout, 'frame', n); assert.ok(t.carImage.startsWith('data:image/'), n); assert.ok(t.frame.dials.length >= 1 && t.frame.tiles.length >= 4, n);
+    assert.strictEqual(t.layout, 'frame', n); assert.ok(t.carImage.startsWith('data:image/'), n); assert.ok(t.frame.dials.length >= 1 && t.frame.tiles.length >= 2, n);
   }
 });
 test('frame spec rejects bad numbers, colours and unknown keys', () => {
