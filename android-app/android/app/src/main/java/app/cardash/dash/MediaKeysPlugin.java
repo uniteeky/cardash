@@ -1,6 +1,11 @@
 package app.cardash.dash;
 
+import android.app.Activity;
+import android.bluetooth.BluetoothAdapter;
 import android.content.Context;
+import androidx.activity.result.ActivityResult;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.annotation.ActivityCallback;
 import android.content.Intent;
 import android.media.AudioManager;
 import android.view.KeyEvent;
@@ -37,5 +42,23 @@ public class MediaKeysPlugin extends Plugin {
         } catch (Exception e) {
             call.reject(e.getMessage());
         }
+    }
+
+    /** Shows the system dialog "allow CarDash to turn on Bluetooth?". */
+    @PluginMethod
+    public void enableBt(PluginCall call) {
+        try {
+            startActivityForResult(call, new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE), "enableResult");
+        } catch (Exception e) {
+            call.reject(e.getMessage());
+        }
+    }
+
+    @ActivityCallback
+    private void enableResult(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        JSObject o = new JSObject();
+        o.put("ok", result.getResultCode() == Activity.RESULT_OK);
+        call.resolve(o);
     }
 }

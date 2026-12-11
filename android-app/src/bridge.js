@@ -40,11 +40,16 @@ class BtTransport extends EventEmitter {
   }
 }
 
+const MediaKeys = registerPlugin('MediaKeys');
 let devCache = [];
 async function ensureBt() {
+  // Android 12+ hides the adapter state until BLUETOOTH_CONNECT/SCAN are granted, so ask for them first.
+  const m = /Android (\d+)/.exec(navigator.userAgent || ''), alias = (m ? +m[1] : 12) >= 12 ? 'bluetooth-31' : 'bluetooth';
+  try { const s = await BluetoothSerial.checkPermissions(); if (s[alias] !== 'granted') await BluetoothSerial.requestPermissions({ permissions: [alias] }); } catch (e) { /* keep going, the plugin asks again */ }
   let st = await BluetoothSerial.isEnabled();
   if (!st.enabled) { try { st = await BluetoothSerial.enable(); } catch (e) { /* user declined */ } }
-  if (!st.enabled) throw new Error('Bluetooth is off');
+  if (!st.enabled) { try { await MediaKeys.enableBt(); } catch (e) { /* user declined */ } st = await BluetoothSerial.isEnabled(); }
+  if (!st.enabled) throw new Error('البلوتوث مطفأ أو لم تُمنح صلاحية «الأجهزة القريبة». شغّل البلوتوث ثم اسمح للتطبيق من إعدادات التطبيق ← الأذونات ← الأجهزة القريبة.');
 }
 async function listPorts() {
   await ensureBt();
@@ -80,7 +85,6 @@ async function pollLoop(my) {
 // ---- imported themes: stored in localStorage (ZIP parsing happens in the page, shared validator) -------
 const themes = require('./themes-web');
 
-const MediaKeys = registerPlugin('MediaKeys');
 const api = {
   media: async key => { try { await MediaKeys.send({ key }); } catch (e) { /* no player */ } },
   ports: async () => { try { return await listPorts(); } catch (e) { emit('log', 'scan: ' + e.message); return []; } },
