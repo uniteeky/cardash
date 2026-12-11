@@ -6,7 +6,10 @@ const path = require('path');
 const zlib = (() => { try { return require('zlib'); } catch (e) { return null; } })();
 
 const LIMITS = { files: 100, total: 24 * 1024 * 1024, file: 10 * 1024 * 1024, pack: 40 * 1024 * 1024 };
-const LAYOUTS = ['classic', 'grid', 'decor', 'analog', 'cockpit', 'center', 'camaro'];
+const LAYOUTS = ['classic', 'grid', 'decor', 'analog', 'cockpit', 'center', 'camaro', 'frame'];
+const FRAME_KEYS = ['speed', 'rpm', 'coolant', 'fuel', 'voltage', 'trip', 'ambient', 'cons', 'avgcons', 'range', 'throttle', 'load', 'iat', 'oil', 'map', 'maf', 'timing'];
+const ICONS = ['temp', 'fuel', 'batt', 'road', 'air', 'none'];
+const COLOR_RE = /^#[0-9a-fA-F]{3,8}$/;
 const IMG_MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml' };
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
 
@@ -59,19 +62,58 @@ function assetPath(p) {
   return typeof p === 'string' && /^assets\/[A-Za-z0-9._\- \/]+$/.test(p) && !/(^|\/)\.\.(\/|$)/.test(p) && IMG_MIME[path.extname(p).toLowerCase()];
 }
 
+
+// ---- frame layout (schema 2): a designed bezel image with live gauges drawn underneath/over it ------------
+const num = (v, lo, hi, name) => { if (typeof v !== 'number' || !isFinite(v) || v < lo || v > hi) throw new Error('قيمة غير صالحة في frame: ' + name); return v; };
+const col = (v, def) => { if (v == null) return def; if (typeof v !== 'string' || !COLOR_RE.test(v)) throw new Error('لون غير صالح في frame'); return v; };
+const txt = (v, max, def) => (typeof v === 'string' && v.length <= max ? v : def);
+function parseFrame(f, files) {
+  if (!f || typeof f !== 'object') throw new Error('frame مفقود');
+  if (!assetPath(f.image) || !files.has(f.image)) throw new Error('صورة الإطار مفقودة أو غير صالحة');
+  const out = { image: f.image, width: num(f.width, 320, 8000, 'width'), height: num(f.height, 180, 8000, 'height'), bg: col(f.bg, '#05070b') };
+  const box = (b, name) => ({ x: num(b.x, -100, 8000, name + '.x'), y: num(b.y, -100, 8000, name + '.y'), w: num(b.w, 1, 8000, name + '.w'), h: num(b.h, 1, 8000, name + '.h'), r: b.r == null ? 0 : num(b.r, 0, 500, name + '.r') });
+  out.dials = (Array.isArray(f.dials) ? f.dials : []).slice(0, 2).map((d, i) => {
+    if (!d || !['speed', 'rpm'].includes(d.key)) throw new Error('عداد غير معروف في frame.dials');
+    return {
+      key: d.key, cx: num(d.cx, 0, 8000, 'cx'), cy: num(d.cy, 0, 8000, 'cy'), r: num(d.r, 40, 2000, 'r'),
+      max: num(d.max, 1, 100000, 'max'), step: num(d.step, 1, 100000, 'step'), div: d.div == null ? 1 : num(d.div, 1, 100000, 'div'),
+      start: num(d.start == null ? 225 : d.start, 0, 720, 'start'), end: num(d.end == null ? 495 : d.end, 0, 720, 'end'),
+      red: d.red == null ? null : num(d.red, 0, 100000, 'red'), pad: d.pad == null ? 0 : num(d.pad, 0, 6, 'pad'),
+      vy: num(d.vy == null ? d.cy + 20 : d.vy, 0, 8000, 'vy'), vsize: num(d.vsize == null ? 150 : d.vsize, 10, 600, 'vsize'),
+      uy: num(d.uy == null ? d.cy + 120 : d.uy, 0, 8000, 'uy'), usize: num(d.usize == null ? 44 : d.usize, 8, 300, 'usize'),
+      unit: txt(d.unit, 12, ''), sub: txt(d.sub, 12, ''), suby: d.suby == null ? null : num(d.suby, 0, 8000, 'suby'),
+      c1: col(d.c1, '#1d6bff'), c2: col(d.c2, '#6fe6ff'), cred: col(d.cred, '#e9423d'), nsize: num(d.nsize == null ? 38 : d.nsize, 8, 200, 'nsize'),
+    };
+  });
+  if (!out.dials.length) throw new Error('frame يحتاج عدادًا واحدًا على الأقل');
+  if (f.car) out.car = { x: num(f.car.x, 0, 8000, 'car.x'), y: num(f.car.y, 0, 8000, 'car.y'), w: num(f.car.w, 10, 8000, 'car.w'), glow: col(f.car.glow, '#ff3a1f') };
+  if (f.clock) out.clock = { x: num(f.clock.x, 0, 8000, 'clock.x'), y: num(f.clock.y, 0, 8000, 'clock.y'), size: num(f.clock.size == null ? 90 : f.clock.size, 8, 400, 'clock.size'), cover: f.clock.cover ? { ...box(f.clock.cover, 'clock.cover'), fill: col(f.clock.cover.fill, '#04060a') } : null };
+  out.tiles = (Array.isArray(f.tiles) ? f.tiles : []).slice(0, 8).map(t => {
+    if (!t || !FRAME_KEYS.includes(t.key)) throw new Error('عنصر غير معروف في frame.tiles');
+    return { key: t.key, ...box(t, 'tile'), icon: ICONS.includes(t.icon) ? t.icon : 'none', accent: col(t.accent, '#6fe6ff') };
+  });
+  if (f.nav) {
+    out.nav = {};
+    for (const k of ['main', 'side']) if (f.nav[k]) out.nav[k] = { ...box(f.nav[k], 'nav.' + k), fill: col(f.nav[k].fill, '#0a0e13'), line: col(f.nav[k].line, '#252c35'), accent: col(f.nav[k].accent, '#e9423d') };
+  }
+  return out;
+}
+
 function parsePackage(files) {
   const mf = files.get('theme.json');
   if (!mf) throw new Error('theme.json غير موجود في الحزمة');
   let m;
   try { m = JSON.parse(mf.toString('utf8')); } catch (e) { throw new Error('theme.json غير صالح'); }
-  if (!m || typeof m !== 'object' || m.schema !== 1) throw new Error('إصدار الثيم غير مدعوم (schema يجب أن يكون 1)');
+  if (!m || typeof m !== 'object' || ![1, 2].includes(m.schema)) throw new Error('إصدار الثيم غير مدعوم (schema يجب أن يكون 1 أو 2)');
   if (typeof m.id !== 'string' || !ID_RE.test(m.id)) throw new Error('معرّف الثيم (id) غير صالح: أحرف إنجليزية صغيرة وأرقام و - فقط');
   if (!str(m.name, 80)) throw new Error('اسم الثيم مفقود');
   const layout = m.layout == null ? 'classic' : m.layout;
   if (!LAYOUTS.includes(layout)) throw new Error('تخطيط غير معروف: ' + layout);
-  const sheet = m.stylesheet == null ? 'theme.css' : m.stylesheet;
-  if (sheet !== 'theme.css' && !/^[A-Za-z0-9._-]+\.css$/.test(sheet)) throw new Error('اسم ملف التنسيق غير صالح');
-  if (!files.has(sheet)) throw new Error('ملف التنسيق غير موجود: ' + sheet);
+  let sheet = m.stylesheet == null ? (m.schema === 2 && !files.has('theme.css') ? null : 'theme.css') : m.stylesheet;
+  if (sheet != null && sheet !== 'theme.css' && !/^[A-Za-z0-9._-]+\.css$/.test(sheet)) throw new Error('اسم ملف التنسيق غير صالح');
+  if (sheet != null && !files.has(sheet)) throw new Error('ملف التنسيق غير موجود: ' + sheet);
+  let frame = null;
+  if (layout === 'frame') { if (m.schema !== 2) throw new Error('تخطيط frame يتطلب schema 2'); frame = parseFrame(m.frame, files); }
   if (m.carImage != null && (!assetPath(m.carImage) || !files.has(m.carImage))) throw new Error('صورة السيارة غير صالحة أو مفقودة');
   for (const k of files.keys()) {
     if (k === 'theme.json' || k === sheet || k === 'README.md' || k === 'LICENSE' || k === 'LICENSE.txt') continue;
@@ -79,6 +121,7 @@ function parsePackage(files) {
   }
   return {
     manifest: { id: m.id, name: m.name, nameAr: str(m.nameAr, 80) ? m.nameAr : m.name, version: str(m.version, 20) ? m.version : '1.0.0', layout, stylesheet: sheet, carImage: m.carImage || null },
+    frame,
   };
 }
 
@@ -149,8 +192,10 @@ function list(dir) {
 }
 
 function build(files) {
-  const { manifest } = parsePackage(files);
-  return { ...manifest, css: sanitizeCss(files.get(manifest.stylesheet).toString('utf8'), files), carImage: manifest.carImage ? dataUri(files, manifest.carImage) : null };
+  const { manifest, frame } = parsePackage(files);
+  const out = { ...manifest, css: manifest.stylesheet ? sanitizeCss(files.get(manifest.stylesheet).toString('utf8'), files) : '', carImage: manifest.carImage ? dataUri(files, manifest.carImage) : null };
+  if (frame) out.frame = { ...frame, imageData: dataUri(files, frame.image) };
+  return out;
 }
 
 function get(dir, id) {
@@ -163,4 +208,4 @@ function remove(dir, id) {
   fs.rmSync(path.join(dir, id), { recursive: true, force: true });
 }
 
-module.exports = { readZip, parsePackage, build, sanitizeCss, install, list, get, remove, LIMITS, LAYOUTS, ID_RE };
+module.exports = { readZip, parsePackage, parseFrame, build, sanitizeCss, install, list, get, remove, LIMITS, LAYOUTS, ID_RE };

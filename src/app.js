@@ -10,7 +10,7 @@ const I18N = {
     s_alarm: 'Engine temperature alarm', s_alarmon: 'Loud alarm and full-screen warning', s_alarmt: 'Alarm at (°C)', s_alarmtest: 'Test alarm', al_title: 'ENGINE TEMPERATURE HIGH', al_msg: 'Pull over safely and switch off the engine', al_mute: 'Silence',
     l_decor: 'Decor (frame, LED bars, road + your car)', dc_yt: 'YouTube', dc_cam: 'Camera', dc_diag: 'Diagnostics', dc_set: 'Settings',
     l_analog: 'Analog (dials, clock, temp & fuel)', a_trip: 'TRIP', a_temp: 'TEMP', a_fuel: 'FUEL', a_rpm: 'x1000 RPM',
-    l_cockpit: 'Cockpit (two gauges + center panel)', l_center: 'Digital center + LED bar', l_camaro: 'Camaro cluster (two big gauges + car)', s_imp: 'Imported themes', th_import: 'Import theme file', th_apply: 'Use', th_remove: 'Delete', th_none: 'No imported themes yet', th_hint: 'File type: .cardashtheme. Import as many themes as you like, then pick one here. Choosing a built-in colour above switches back.', th_active: 'Active', th_ok: 'Theme imported: ', th_upd: 'Theme updated: ', th_err: 'Import failed: ', th_del: 'Delete this theme?', fs_btn: 'Full screen', s_yt: 'YouTube',
+    l_cockpit: 'Cockpit (two gauges + center panel)', l_center: 'Digital center + LED bar', l_camaro: 'Camaro cluster (two big gauges + car)', s_car: 'Car image', car_pick: 'Choose a car photo', car_cut: 'Remove the background automatically', car_reset: 'Use the theme car', car_hint: 'Any photo works. A plain background (studio, wall, dark) is cut out automatically; a PNG with a transparent background is used as is.', s_imp: 'Imported themes', th_import: 'Import theme file', th_apply: 'Use', th_remove: 'Delete', th_none: 'No imported themes yet', th_hint: 'File type: .cardashtheme. Import as many themes as you like, then pick one here. Choosing a built-in colour above switches back.', th_active: 'Active', th_ok: 'Theme imported: ', th_upd: 'Theme updated: ', th_err: 'Import failed: ', th_del: 'Delete this theme?', fs_btn: 'Full screen', s_yt: 'YouTube',
     m_scan: 'Scan all modules', m_misfire: 'Ignition health', m_hint: 'Scan all modules lists every control unit that answers (ECM, transmission, ABS, airbag...) with its fault codes; it takes about a minute with the engine off or idling. Ignition health shows misfire counts per cylinder, which points to a bad plug, coil or injector; it cannot measure the parts directly.',
     m_title: 'Control units', m_none: 'No faults', m_nodtc: 'Answers, but does not give codes', m_found: 'units found', m_mod: 'Unit', m_cyl: 'Cylinder', m_misnone: 'This car does not report misfire counters (Mode 06). Check fuel trims and codes P0300-P0308 instead.', m_misok: 'OK', m_misbad: 'High', m_mishint: 'A cylinder with a high count: check its coil and plug first, then its injector. Counts on all cylinders usually mean fuel or air problems.',
     t_data: 'Car data', d_scanall: 'Read everything the car supports', d_scanhint: 'Reads every standard value this car answers (works best with the engine running) and shows the raw bytes too. Save the report to share it.', d_scanning2: 'Reading...',
@@ -52,7 +52,7 @@ const I18N = {
     s_alarm: 'تنبيه حرارة المحرك', s_alarmon: 'صوت عالٍ وتحذير على كامل الشاشة', s_alarmt: 'نبّهني عند (°م)', s_alarmtest: 'تجربة التنبيه', al_title: 'حرارة المحرك مرتفعة!', al_msg: 'أوقف السيارة بأمان وأطفئ المحرك', al_mute: 'إسكات',
     l_decor: 'ديكور (إطار، شرائط LED، طريق وسيارتك)', dc_yt: 'يوتيوب', dc_cam: 'الكاميرا', dc_diag: 'الفحص', dc_set: 'الإعدادات',
     l_analog: 'عقارب (عدادات وساعة وحرارة ووقود)', a_trip: 'الرحلة', a_temp: 'الحرارة', a_fuel: 'الوقود', a_rpm: '×1000 دورة',
-    l_cockpit: 'كوكبيت (عدادان + لوحة وسطية)', l_center: 'رقمي في الوسط + شريط LED', l_camaro: 'كلستر كامارو (عدادان كبيران + السيارة)', s_imp: 'الثيمات المستوردة', th_import: 'استيراد ثيم', th_apply: 'استخدام', th_remove: 'حذف', th_none: 'لا توجد ثيمات مستوردة بعد', th_hint: 'نوع الملف: cardashtheme. استورد أي عدد من الثيمات ثم اختر واحدًا من هنا. اختيار لون جاهز من الأعلى يرجعك للثيم العادي.', th_active: 'مفعّل', th_ok: 'تم استيراد الثيم: ', th_upd: 'تم تحديث الثيم: ', th_err: 'فشل الاستيراد: ', th_del: 'حذف هذا الثيم؟', fs_btn: 'ملء الشاشة', s_yt: 'يوتيوب',
+    l_cockpit: 'كوكبيت (عدادان + لوحة وسطية)', l_center: 'رقمي في الوسط + شريط LED', l_camaro: 'كلستر كامارو (عدادان كبيران + السيارة)', s_car: 'صورة السيارة', car_pick: 'اختر صورة سيارة', car_cut: 'إزالة الخلفية تلقائيًا', car_reset: 'استخدام سيارة الثيم', car_hint: 'أي صورة تصلح. الخلفية البسيطة (استوديو أو جدار أو داكنة) تُقص تلقائيًا، وصورة PNG الشفافة تُستخدم كما هي.', s_imp: 'الثيمات المستوردة', th_import: 'استيراد ثيم', th_apply: 'استخدام', th_remove: 'حذف', th_none: 'لا توجد ثيمات مستوردة بعد', th_hint: 'نوع الملف: cardashtheme. استورد أي عدد من الثيمات ثم اختر واحدًا من هنا. اختيار لون جاهز من الأعلى يرجعك للثيم العادي.', th_active: 'مفعّل', th_ok: 'تم استيراد الثيم: ', th_upd: 'تم تحديث الثيم: ', th_err: 'فشل الاستيراد: ', th_del: 'حذف هذا الثيم؟', fs_btn: 'ملء الشاشة', s_yt: 'يوتيوب',
     m_scan: 'فحص كل الوحدات', m_misfire: 'صحة الاحتراق', m_hint: 'فحص كل الوحدات يعرض كل وحدة تحكم تردّ (المحرك، القير، ABS، الوسائد...) مع أعطالها، ويأخذ نحو دقيقة والمحرك مطفأ أو على السلانسية. صحة الاحتراق تعرض عدّاد الاحتراق الناقص لكل سلندر، وهذا يدل على شمعة أو كويل أو بخّاخ تالف، لكنه لا يقيس القطع مباشرة.',
     m_title: 'وحدات التحكم', m_none: 'لا أعطال', m_nodtc: 'تردّ لكن لا تعطي أكواد', m_found: 'وحدة', m_mod: 'الوحدة', m_cyl: 'السلندر', m_misnone: 'هذه السيارة لا تعرض عدّاد الاحتراق الناقص (Mode 06). راجع تصحيح الوقود وأكواد P0300-P0308.', m_misok: 'سليم', m_misbad: 'مرتفع', m_mishint: 'السلندر ذو العدّاد المرتفع: افحص الكويل والشمعة أولًا ثم البخّاخ. ارتفاعه في كل السلندرات يدل غالبًا على مشكلة وقود أو هواء.',
     t_data: 'بيانات السيارة', d_scanall: 'اقرأ كل ما تدعمه السيارة', d_scanhint: 'يقرأ كل القيم القياسية التي تردّ عليها السيارة (الأفضل والمحرك شغّال) ويعرض البايتات الخام أيضًا. احفظ التقرير لمشاركته.', d_scanning2: 'جارٍ القراءة...',
@@ -90,7 +90,7 @@ const I18N = {
 };
 
 // ---- settings ---------------------------------------------------------------
-const DEFAULTS = { tankL: 72, afr: 14.7, fcorr: 1, alarm: true, alarmT: 110, ytLock: true, camId: '', recMin: 5, recGb: 10, autoRec: false, camMirror: false, camGuides: true, lang: 'ar', theme: '', accent: '', bg: '', layout: 'classic', userTheme: '', prevLayout: '', redline: 6500, uspeed: 'kmh', utemp: 'c', baud: '38400', live: [0x0C, 0x0D, 0x05, 0x11, 0x04, 0x42, 0x0F] };
+const DEFAULTS = { tankL: 72, afr: 14.7, fcorr: 1, alarm: true, alarmT: 110, ytLock: true, camId: '', recMin: 5, recGb: 10, autoRec: false, camMirror: false, camGuides: true, lang: 'ar', theme: '', accent: '', bg: '', layout: 'classic', carImg: '', carCut: true, userTheme: '', prevLayout: '', redline: 6500, uspeed: 'kmh', utemp: 'c', baud: '38400', live: [0x0C, 0x0D, 0x05, 0x11, 0x04, 0x42, 0x0F] };
 let S = { ...DEFAULTS };
 try { S = { ...DEFAULTS, ...JSON.parse(localStorage.getItem('cardash') || '{}') }; } catch (e) { /* use defaults */ }
 if (!S.liveV2) { S.live = [...new Set([...S.live, 0x10, 0x2F, 0x46, 0x5E])]; S.liveV2 = true; try { localStorage.setItem('cardash', JSON.stringify(S)); } catch (e) { /* ignore */ } }
@@ -183,7 +183,8 @@ function animate() {
     g.cur += (g.target - g.cur) * 0.22;
     if (Math.abs(g.target - g.cur) < 0.05) g.cur = g.target;
     const frac = Math.max(0.002, Math.min(1, g.cur / g.max));
-    g.fg.setAttribute('d', arc(g.cx, g.cy, g.r, A0, A0 + SWEEP * frac));
+    const a0 = g.a0 == null ? A0 : g.a0, sw = g.sweep == null ? SWEEP : g.sweep;
+    g.fg.setAttribute('d', arc(g.cx, g.cy, g.r, a0, a0 + sw * frac));
     g.fg.classList.toggle('hot', g.redFrom != null && g.cur >= g.redFrom);
   }
   requestAnimationFrame(animate);
@@ -205,12 +206,140 @@ function buildCamaro() {
   const rp = makeGauge('rpm', { max: 8000, step: 1000, redFrom: S.redline, small: true });
   const c = document.createElement('div'); c.className = 'camaro-center';
   c.innerHTML = '<div class="camaro-mark"></div><div class="camaro-info"><div class="clk" id="clk"></div><div class="dte" id="dte"></div></div>';
-  const img = document.createElement('img'); img.className = 'camaro-car'; img.alt = ''; img.src = userCar || 'car.webp';
+  const img = document.createElement('img'); img.className = 'camaro-car'; img.alt = ''; img.src = carSrc();
   c.appendChild(img);
   g.append(sp.box, c, rp.box);
   const aux = document.createElement('div'); aux.className = 'camaro-aux';
   shell.append(g, aux);
   return { shell, aux };
+}
+
+// ---- Frame layout (schema-2 themes): designed bezel image over live gauges, all in one 2560x1440-style SVG -------
+let userFrame = null, frameSync = null;
+const FICON = {
+  temp: c => `<g fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-8 -30v34a13 13 0 1 0 16 0v-34a8 8 0 0 0 -16 0z"/><path d="M-26 22q7 -7 13 0t13 0t13 0M-26 36q7 -7 13 0t13 0t13 0"/></g>`,
+  fuel: c => `<g fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="-22" y="-32" width="32" height="64" rx="4"/><rect x="-15" y="-24" width="18" height="16" rx="2"/><path d="M10 -14h8a6 6 0 0 1 6 6v26a5 5 0 0 0 10 0v-30l-8 -8"/></g>`,
+  batt: c => `<g fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="-34" y="-18" width="68" height="44" rx="5"/><path d="M-22 -18v-8h10v8M12 -18v-8h10v8M-24 4h12M18 -2v12M12 4h12"/></g>`,
+  road: c => `<g fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-12 -34l-24 68M12 -34l24 68"/><path d="M0 -30v12M0 -8v16M0 14v14" stroke-width="6"/></g>`,
+  air: c => `<g fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"><path d="M-30 -10h44a9 9 0 1 0 -9 -9M-30 6h56a9 9 0 1 1 -9 9M-30 22h30"/></g>`,
+  none: () => '',
+};
+
+function buildFrame(F) {
+  const W = F.width, H = F.height, th = (el, t) => { el.textContent = t; return el; };
+  const svg = mk('svg', { viewBox: `0 0 ${W} ${H}`, class: 'framesvg', preserveAspectRatio: 'xMidYMid meet' });
+  const defs = mk('defs', {}, svg);
+  defs.innerHTML = `<filter id="fglow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <radialGradient id="fface" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#10151c"/><stop offset="1" stop-color="#05070a"/></radialGradient>`;
+  mk('rect', { x: 0, y: 0, width: W, height: H, fill: F.bg }, svg);
+  const out = { svg, tiles: {} };
+  // car + floor glow
+  if (F.car) {
+    const c = F.car, ch = c.w * 0.64;
+    const g = mk('g', {}, svg);
+    g.innerHTML = `<defs><radialGradient id="fcg" cx="50%" cy="55%" r="55%"><stop offset="0" stop-color="${c.glow}" stop-opacity=".42"/><stop offset=".55" stop-color="${c.glow}" stop-opacity=".12"/><stop offset="1" stop-color="${c.glow}" stop-opacity="0"/></radialGradient></defs>
+      <ellipse cx="${c.x}" cy="${c.y + ch * 0.12}" rx="${c.w * 0.62}" ry="${ch * 0.62}" fill="url(#fcg)"/>
+      <ellipse cx="${c.x}" cy="${c.y + ch * 0.46}" rx="${c.w * 0.42}" ry="${ch * 0.07}" fill="#000" opacity=".55"/>`;
+    const im = mk('image', { x: c.x - c.w / 2, y: c.y - ch / 2, width: c.w, height: ch, preserveAspectRatio: 'xMidYMid meet' }, g);
+    im.setAttribute('href', carSrc());
+  }
+  // dials
+  F.dials.forEach((d, i) => {
+    const mph = d.key === 'speed' && S.uspeed === 'mph';
+    const max = mph ? Math.round(d.max * 2 / 3) : d.max, red = d.key === 'rpm' ? S.redline : (d.red == null ? null : (mph ? Math.round(d.red * 2 / 3) : d.red));
+    const a0 = d.start, sw = d.end - d.start, ar = d.r - 14, ang = v => a0 + sw * v / max;
+    const gid = 'fgrad' + i;
+    const g = mk('g', { class: 'fdial' }, svg);
+    let h = `<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${d.cx - d.r}" y1="${d.cy + d.r}" x2="${d.cx + d.r}" y2="${d.cy - d.r}"><stop offset="0" stop-color="${d.c1}"/><stop offset="1" stop-color="${d.c2}"/></linearGradient></defs>`;
+    h += `<circle cx="${d.cx}" cy="${d.cy}" r="${d.r + 8}" fill="url(#fface)"/>`;
+    h += `<path d="${arc(d.cx, d.cy, ar, a0, a0 + sw)}" fill="none" stroke="#18202a" stroke-width="22"/>`;
+    if (red != null && red < max) h += `<path d="${arc(d.cx, d.cy, ar, ang(red), a0 + sw)}" fill="none" stroke="${d.cred}" stroke-width="22" opacity=".9"/>`;
+    const minor = 5;
+    for (let v = 0; v <= max + 1e-6; v += d.step / minor) {
+      const isMajor = Math.abs(v / d.step - Math.round(v / d.step)) < 1e-6, a = ang(v), hot = red != null && v >= red - 1e-6;
+      const [x0, y0] = polar(d.cx, d.cy, d.r - 40, a), [x1, y1] = polar(d.cx, d.cy, d.r - (isMajor ? 68 : 54), a);
+      h += `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="${hot ? d.cred : (isMajor ? '#f2f5f8' : '#7e8a98')}" stroke-width="${isMajor ? 6 : 3}"/>`;
+    }
+    for (let v = 0; v <= max + 1e-6; v += d.step) {
+      const [x, y] = polar(d.cx, d.cy, d.r - 104, ang(v));
+      h += `<text x="${x.toFixed(1)}" y="${(y + d.nsize / 3).toFixed(1)}" fill="#e8eef5" font-size="${d.nsize}" font-style="italic" font-weight="600" text-anchor="middle">${Math.round(v / d.div)}</text>`;
+    }
+    h += `<circle cx="${d.cx}" cy="${d.cy}" r="${d.r * 0.5}" fill="#06080b" stroke="#141b23" stroke-width="3"/>`;
+    g.innerHTML = h;
+    const fg = mk('path', { d: arc(d.cx, d.cy, ar, a0, a0 + 0.01), fill: 'none', stroke: `url(#${gid})`, 'stroke-width': 22, 'stroke-linecap': 'butt', filter: 'url(#fglow)', class: 'fg' }, svg);
+    const val = mk('text', { x: d.cx, y: d.vy, 'text-anchor': 'middle', fill: '#fff', 'font-size': d.vsize, 'font-style': 'italic', 'font-weight': 800, 'letter-spacing': -3 }, svg);
+    const unit = mk('text', { x: d.cx, y: d.uy, 'text-anchor': 'middle', fill: '#9aa5b1', 'font-size': d.usize, 'font-weight': 600 }, svg);
+    unit.textContent = d.unit;
+    if (d.sub) th(mk('text', { x: d.cx, y: d.suby || d.uy + 90, 'text-anchor': 'middle', fill: '#7d8793', 'font-size': 34 }, svg), d.sub);
+    gauges[d.key] = { key: d.key, box: svg, fg, val, unit, max, redFrom: red, cur: 0, target: 0, cx: d.cx, cy: d.cy, r: ar, a0, sweep: sw, pad: d.pad };
+  });
+  // bezel
+  const im = mk('image', { x: 0, y: 0, width: W, height: H, preserveAspectRatio: 'none', 'pointer-events': 'none' }, svg);
+  im.setAttribute('href', F.imageData);
+  // clock
+  if (F.clock) {
+    const c = F.clock;
+    if (c.cover) mk('rect', { x: c.cover.x, y: c.cover.y, width: c.cover.w, height: c.cover.h, rx: c.cover.r, fill: c.cover.fill }, svg);
+    const t = mk('text', { id: 'clk', x: c.x, y: c.y + c.size * 0.35, 'text-anchor': 'middle', fill: '#fff', 'font-size': c.size, 'font-weight': 800, 'letter-spacing': 3 }, svg);
+    t.textContent = '';
+  }
+  // tiles
+  for (const t of F.tiles) {
+    const g = mk('g', { class: 'ftile' }, svg);
+    const cy = t.y + t.h / 2;
+    g.innerHTML = `<rect x="${t.x}" y="${t.y}" width="${t.w}" height="${t.h}" rx="${t.r}" fill="#0b1017" fill-opacity=".92" stroke="#2a323d" stroke-width="3"/>
+      <g transform="translate(${t.x + 74} ${cy})">${FICON[t.icon](t.accent)}</g>
+      <text class="l" x="${t.x + 140}" y="${t.y + 62}" fill="#c9d2dc" font-size="38"></text>
+      <text x="${t.x + 140}" y="${t.y + 130}" fill="#fff" font-size="68" font-weight="800"><tspan class="n">--</tspan><tspan class="u" dx="12" font-size="38" font-weight="600" fill="#9aa5b1"></tspan></text>`;
+    g.querySelector('.l').textContent = T(t.key);
+    out.tiles[t.key] = g;
+  }
+  // nav strips (the real tab/connect buttons live in the hidden header; these just drive them)
+  if (F.nav) {
+    const tabs = [...document.querySelectorAll('#tabs button')].filter(b => getComputedStyle(b).display !== 'none');
+    const sync = [];
+    if (F.nav.main) {
+      const n = F.nav.main;
+      const list = S.lang === 'ar' ? tabs.slice().reverse() : tabs;
+      const wts = list.map(b => b.textContent.length * 16 + 52), tot = wts.reduce((a, b) => a + b, 0), k = (n.w - 16) / tot;
+      let x = n.x + 8;
+      mk('rect', { x: n.x, y: n.y, width: n.w, height: n.h, rx: n.r, fill: n.fill, stroke: n.line, 'stroke-width': 3 }, svg);
+      list.forEach((b, i) => {
+        const w = wts[i] * k, g = mk('g', { style: 'cursor:pointer' }, svg), on = b.dataset.tab === 'dash';
+        mk('rect', { x: x + 3, y: n.y + 7, width: w - 6, height: n.h - 14, rx: n.r - 8, fill: on ? '#1a1013' : 'transparent', stroke: on ? n.accent : 'none', 'stroke-width': 3 }, g);
+        th(mk('text', { x: x + w / 2, y: n.y + n.h / 2 + 10, 'text-anchor': 'middle', fill: on ? '#fff' : '#aeb7c2', 'font-size': 28, 'font-weight': on ? 700 : 500 }, g), b.textContent);
+        g.onclick = () => b.click();
+        x += w;
+      });
+    }
+    if (F.nav.side) {
+      const n = F.nav.side;
+      mk('rect', { x: n.x, y: n.y, width: n.w, height: n.h, rx: n.r, fill: n.fill, stroke: n.line, 'stroke-width': 3 }, svg);
+      const mkBtn = (x, w, getTxt, target) => {
+        const g = mk('g', { style: 'cursor:pointer' }, svg);
+        mk('rect', { x, y: n.y + 10, width: w, height: n.h - 20, rx: 14, fill: '#10161d', stroke: '#2f3844', 'stroke-width': 2 }, g);
+        const t = mk('text', { x: x + w / 2, y: n.y + n.h / 2 + 11, 'text-anchor': 'middle', fill: '#e8eef5', 'font-size': 26 }, g);
+        g.onclick = () => $(target).click();
+        sync.push(() => { t.textContent = getTxt(); });
+      };
+      mkBtn(n.x + 12, 168, () => $('#btnConnect').textContent, '#btnConnect');
+      mkBtn(n.x + 188, 112, () => $('#btnDemo').textContent, '#btnDemo');
+      const dot = mk('circle', { cx: n.x + 326, cy: n.y + n.h / 2, r: 10, fill: '#555' }, svg);
+      const st = mk('text', { x: n.x + 344, y: n.y + n.h / 2 + 9, fill: '#cfd6de', 'font-size': 24 }, svg);
+      sync.push(() => {
+        const p = $('#pill');
+        dot.setAttribute('fill', p.classList.contains('on') ? '#2fe36a' : p.classList.contains('warn') ? '#ffb020' : '#666');
+        st.textContent = p.textContent.length > 9 ? p.textContent.slice(0, 9) : p.textContent;
+      });
+    }
+    frameSync = () => sync.forEach(f => f());
+    frameSync();
+  } else frameSync = null;
+  return out;
+}
+function frameMode() {
+  const act = document.querySelector('#tabs button.on');
+  document.body.classList.toggle('frame-dash', S.layout === 'frame' && !!userFrame && (!act || act.dataset.tab === 'dash'));
 }
 
 function buildDash() {
@@ -220,8 +349,12 @@ function buildDash() {
   for (const k in tiles) delete tiles[k];
   const row = document.createElement('div');
   row.className = 'gauges';
-  let camaro = null;
-  if (S.layout === 'camaro') {
+  let camaro = null, fobj = null;
+  if (S.layout === 'frame' && userFrame) {
+    row.className = 'gauges framerow';
+    fobj = buildFrame(userFrame);
+    row.append(fobj.svg);
+  } else if (S.layout === 'camaro') {
     row.className = 'gauges camaro-row';
     camaro = buildCamaro();
     row.append(camaro.shell);
@@ -266,6 +399,10 @@ function buildDash() {
     tiles[k] = el;
   }
   box.appendChild(grid);
+  if (fobj) {
+    grid.className = 'tiles camaro-tiles';
+    for (const k in fobj.tiles) tiles[k] = fobj.tiles[k];
+  }
   if (camaro) {
     grid.className = 'tiles camaro-tiles';
     for (const k of ['ambient', 'coolant', 'fuel', 'voltage', 'trip']) {
@@ -278,7 +415,8 @@ function buildDash() {
   if (mt) for (const k of ['ambient', 'trip', 'range', 'cons']) if (tiles[k]) mt.appendChild(tiles[k]);
   clockTick();
   for (const k in lastVals) setValue(k, lastVals[k]);
-  for (const k of ['speed', 'rpm']) { const g = gauges[k]; if (g) g.unit.textContent = unitOf(k, 'rpm'); }
+  for (const k of ['speed', 'rpm']) { const g = gauges[k]; if (g && !(userFrame && S.layout === 'frame')) g.unit.textContent = unitOf(k, 'rpm'); }
+  frameMode();
 }
 
 // ---- analog layout: needle dials, analog clock, temperature and fuel gauges ----
@@ -334,7 +472,7 @@ function buildDecor() {
   const bars = side => `<div class="vbar ${side}">${Array.from({ length: 14 }, (_, i) => `<i style="--c:hsl(${Math.round(i * 9)} 90% 52%)"></i>`).join('')}</div>`;
   w.innerHTML = `<div class="dframe"></div>${bars('l')}${bars('r')}
     <div class="dtop"><span id="clk" class="clk"></span><span id="dte" class="dte"></span><span class="dt" id="dectemp"></span></div>
-    <div class="dleft"></div><div class="dmid"><svg viewBox="0 0 300 170" class="road"><path d="M120 0 L180 0 L300 170 L0 170Z" fill="#0c1016"/><path d="M118 0 L2 170 M182 0 L298 170" stroke="var(--accent)" stroke-opacity=".5" stroke-width="2" fill="none"/><path class="dash" d="M150 0 V170" stroke="#e8eef5" stroke-width="3" stroke-dasharray="14 18" fill="none"/></svg><img class="decocar" src="car.webp" alt=""></div><div class="dright"></div>
+    <div class="dleft"></div><div class="dmid"><svg viewBox="0 0 300 170" class="road"><path d="M120 0 L180 0 L300 170 L0 170Z" fill="#0c1016"/><path d="M118 0 L2 170 M182 0 L298 170" stroke="var(--accent)" stroke-opacity=".5" stroke-width="2" fill="none"/><path class="dash" d="M150 0 V170" stroke="#e8eef5" stroke-width="3" stroke-dasharray="14 18" fill="none"/></svg><img class="decocar" src="${carSrc()}" alt=""></div><div class="dright"></div>
     <div class="dnav">${[['yt', 'dc_yt', '▶'], ['cam', 'dc_cam', '◉'], ['diag', 'dc_diag', '✚'], ['set', 'dc_set', '⚙']].map(([t, k, i]) => `<button data-go="${t}"><b>${i}</b><span>${T(k)}</span></button>`).join('')}</div>`;
   const sl = mk('svg', { viewBox: '0 0 450 450' }); w.querySelector('.dleft').appendChild(sl);
   addDial(sl, 225, 235, 185, { key: 'speed', min: 0, max: mph ? 140 : 240, step: mph ? 5 : 10, lstep: 20, start: -135, sweep: 270, red: mph ? 110 : 180 });
@@ -435,7 +573,7 @@ function setValue(key, raw) {
   if (key === 'coolant') alarmCheck(raw);
   if (key === 'speed') ytGuard(raw);
   const g = gauges[key];
-  if (g) { g.target = v; g.val.textContent = fmt(key, v); g.unit.textContent = unitOf(key, 'rpm'); if (key === 'rpm') g.unit.textContent = 'RPM'; }
+  if (g) { g.target = v; g.val.textContent = g.pad ? String(Math.max(0, Math.round(v))).padStart(g.pad, '0') : fmt(key, v); g.unit.textContent = unitOf(key, 'rpm'); if (key === 'rpm') g.unit.textContent = 'RPM'; }
   const t = tiles[key];
   if (t) {
     t.querySelector('.n').textContent = fmt(key, v);
@@ -502,7 +640,7 @@ function buildLive() {
 // ---- connection -------------------------------------------------------------
 let lastStatus = { state: 'disconnected' };
 let connected = false;
-function setConnBtn() { $('#btnConnect').textContent = connected ? T('disconnect') : T('connect'); }
+function setConnBtn() { $('#btnConnect').textContent = connected ? T('disconnect') : T('connect'); if (frameSync) frameSync(); }
 
 function setPill(st) {
   lastStatus = st;
@@ -517,6 +655,7 @@ function setPill(st) {
   p.title = st.message || (st.state === 'adapter-only' ? T('ign_hint') : '');
   connected = ['connected', 'adapter-only', 'connecting'].includes(st.state);
   setConnBtn();
+  if (frameSync) frameSync();
 }
 
 async function loadPorts() {
@@ -862,6 +1001,7 @@ applyCamFlags();
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.id === 'tab-' + b.dataset.tab));
+  frameMode();
 });
 $('#btnConnect').onclick = () => doConnect(false);
 $('#btnDemo').onclick = () => doConnect(true);
@@ -875,7 +1015,7 @@ const bind = (id, key, after, num) => {
   el.onchange = () => { S[key] = num ? parseInt(el.value, 10) : el.value; save(); after && after(); };
 };
 bind('#lang', 'lang', applyLang);
-bind('#layout', 'layout', () => { if (S.userTheme && S.layout !== 'camaro') S.prevLayout = ''; buildDash(); });
+bind('#layout', 'layout', () => { if (S.userTheme && !['camaro', 'frame'].includes(S.layout)) S.prevLayout = ''; buildDash(); });
 bind('#redline', 'redline', buildDash, true);
 bind('#uspeed', 'uspeed', buildDash);
 bind('#utemp', 'utemp', () => { buildDash(); buildLive(); });
@@ -892,11 +1032,12 @@ $('#bgclear').onclick = () => { S.bg = ''; save(); applyTheme(); };
 // ---- imported themes ---------------------------------------------------------------------------------------
 let userCar = '';
 function clearUserTheme() {
+  userFrame = null; document.body.classList.remove('frame-dash');
   const st = document.getElementById('usertheme'); if (st) st.remove();
   delete document.body.dataset.userTheme;
   userCar = '';
-  if (S.userTheme && S.layout === 'camaro' && S.prevLayout) S.layout = S.prevLayout;
-  else if (S.userTheme && S.layout === 'camaro') S.layout = 'classic';
+  if (S.userTheme && ['camaro', 'frame'].includes(S.layout) && S.prevLayout) S.layout = S.prevLayout;
+  else if (S.userTheme && ['camaro', 'frame'].includes(S.layout)) S.layout = 'classic';
   S.userTheme = ''; S.prevLayout = '';
   const sel = $('#layout'); if (sel) sel.value = S.layout;
 }
@@ -909,6 +1050,7 @@ async function useUserTheme(id, rebuild = true) {
   st.textContent = t.css;
   document.body.dataset.userTheme = t.id;
   userCar = t.carImage || '';
+  userFrame = t.frame || null;
   if (!S.userTheme && S.layout !== t.layout) S.prevLayout = S.layout;
   S.userTheme = t.id; S.layout = t.layout; save();
   $('#layout').value = S.layout;
@@ -948,6 +1090,62 @@ $('#thimp').onclick = async () => {
 let isFs = false;
 $('#btnFs').onclick = async () => { isFs = await api.fullscreen(); $('#btnFs').classList.toggle('on', isFs); };
 
+// ---- user car image: any photo, background cut out in the page --------------------------------------------
+const carSrc = () => S.carImg || userCar || 'car.webp';
+function cutBackground(img, cut) {
+  const max = 1000, k = Math.min(1, max / Math.max(img.width, img.height));
+  const w = Math.max(2, Math.round(img.width * k)), h = Math.max(2, Math.round(img.height * k));
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0, w, h);
+  const id = cx.getImageData(0, 0, w, h), d = id.data;
+  let hasAlpha = false; for (let i = 3; i < d.length; i += 4 * 37) if (d[i] < 250) { hasAlpha = true; break; }
+  if (cut && !hasAlpha) {
+    const px = (x, y) => (y * w + x) * 4;
+    const corners = [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1], [w >> 1, 0], [w >> 1, h - 1]].map(([x, y]) => { const p = px(x, y); return [d[p], d[p + 1], d[p + 2]]; });
+    const bg = [0, 1, 2].map(c => Math.round(corners.reduce((a, b) => a + b[c], 0) / corners.length));
+    const dist = (p, c) => Math.hypot(d[p] - c[0], d[p + 1] - c[1], d[p + 2] - c[2]);
+    const spread = Math.max(...corners.map(c => Math.hypot(c[0] - bg[0], c[1] - bg[1], c[2] - bg[2])));
+    if (spread < 60) { // background looks uniform: flood-fill it from the border
+      const tol = 46, seen = new Uint8Array(w * h), st = [];
+      const push = (x, y) => { const i = y * w + x; if (!seen[i] && dist(i * 4, bg) < tol) { seen[i] = 1; st.push(i); } };
+      for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
+      for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+      while (st.length) { const i = st.pop(), x = i % w, y = (i / w) | 0; if (x > 0) push(x - 1, y); if (x < w - 1) push(x + 1, y); if (y > 0) push(x, y - 1); if (y < h - 1) push(x, y + 1); }
+      const a = new Uint8Array(w * h); for (let i = 0; i < a.length; i++) a[i] = seen[i] ? 0 : 255;
+      for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { // 3x3 soften of the edge only
+        const i = y * w + x; if (a[i] === 255 && (!a[i - 1] || !a[i + 1] || !a[i - w] || !a[i + w])) d[i * 4 + 3] = 170;
+        else d[i * 4 + 3] = a[i];
+      }
+      for (let i = 0; i < a.length; i++) if (!a[i]) d[i * 4 + 3] = 0;
+      cx.putImageData(id, 0, 0);
+    }
+  }
+  // crop to what is visible so the car fills its box
+  const id2 = cx.getImageData(0, 0, w, h), e = id2.data;
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (e[(y * w + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) { x0 = 0; y0 = 0; x1 = w - 1; y1 = h - 1; }
+  const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1;
+  o.getContext('2d').drawImage(cv, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+  return o.toDataURL('image/webp', 0.9);
+}
+function applyCarImg() {
+  const p = $('#carprev'); if (p) { p.src = carSrc(); }
+  buildDash();
+}
+$('#carfile').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    const img = new Image();
+    img.onload = () => { try { S.carImg = cutBackground(img, S.carCut); save(); applyCarImg(); } catch (err) { /* ignore */ } };
+    img.src = rd.result;
+  };
+  rd.readAsDataURL(f); e.target.value = '';
+};
+$('#carpick').onclick = () => $('#carfile').click(); $('#carcut').checked = S.carCut; $('#carcut').onchange = e => { S.carCut = e.target.checked; save(); };
+$('#carreset').onclick = () => { S.carImg = ''; save(); applyCarImg(); };
+
 const logbox = $('#logbox');
 api.onLog(l => { logbox.textContent += l + '\n'; if (logbox.textContent.length > 60000) logbox.textContent = logbox.textContent.slice(-40000); logbox.scrollTop = logbox.scrollHeight; });
 api.onLive(d => setValue(d.key, d.value));
@@ -958,6 +1156,7 @@ api.onStatus(setPill);
   for (const p of pidList) PIDMETA[p.key] = p;
   applyTheme();
   applyLang();
+  const cp = $('#carprev'); if (cp) cp.src = carSrc();
   renderThemeList();
   if (S.userTheme) await useUserTheme(S.userTheme);
   await loadPorts();

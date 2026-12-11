@@ -44,7 +44,8 @@ test('path traversal in zip is rejected', () => {
 test('bad manifest values are rejected', () => {
   const mk = o => T.parsePackage(T.readZip(zip([['theme.json', mf(o)], ['theme.css', Buffer.from('')]])));
   assert.throws(() => mk({ id: '../x' }), /id/);
-  assert.throws(() => mk({ schema: 2 }), /schema/);
+  assert.throws(() => mk({ schema: 3 }), /schema/);
+  assert.throws(() => mk({ layout: 'frame' }), /schema 2/);
   assert.throws(() => mk({ layout: 'evil' }), /تخطيط/);
   assert.throws(() => mk({ carImage: 'assets/../x.png' }), /صورة/);
   assert.ok(mk({}));
@@ -67,6 +68,22 @@ test('zip bomb / oversize entry is rejected', () => {
 });
 test('garbage is not a theme', () => {
   assert.throws(() => T.readZip(Buffer.from('hello world, definitely not a zip file!!')), /ZIP|حزمة/);
+});
+
+test('frame theme (schema 2) builds with image, dials, tiles and nav', () => {
+  const t = T.build(T.readZip(fs.readFileSync(path.join(__dirname, '..', 'themes', 'camaro-ss-frame.cardashtheme'))));
+  assert.strictEqual(t.layout, 'frame'); assert.ok(t.frame.imageData.startsWith('data:image/webp;base64,'));
+  assert.deepStrictEqual(t.frame.dials.map(d => d.key), ['speed', 'rpm']); assert.strictEqual(t.frame.tiles.length, 4); assert.ok(t.frame.nav.main);
+});
+test('frame spec rejects bad numbers, colours and unknown keys', () => {
+  const base = () => JSON.parse(JSON.stringify({ image: 'assets/f.webp', width: 2560, height: 1440, dials: [{ key: 'speed', cx: 1, cy: 1, r: 100, max: 240, step: 20 }], tiles: [] }));
+  const files = new Map([['assets/f.webp', Buffer.from([1])]]);
+  assert.ok(T.parseFrame(base(), files));
+  let f = base(); f.dials[0].key = 'evil'; assert.throws(() => T.parseFrame(f, files), /عداد/);
+  f = base(); f.dials[0].r = 'x'; assert.throws(() => T.parseFrame(f, files), /قيمة/);
+  f = base(); f.dials[0].c1 = 'url(javascript:1)'; assert.throws(() => T.parseFrame(f, files), /لون/);
+  f = base(); f.tiles = [{ key: 'nope', x: 1, y: 1, w: 1, h: 1 }]; assert.throws(() => T.parseFrame(f, files), /عنصر/);
+  f = base(); f.image = '../x.webp'; assert.throws(() => T.parseFrame(f, files), /صورة/);
 });
 
 let fail = 0;
